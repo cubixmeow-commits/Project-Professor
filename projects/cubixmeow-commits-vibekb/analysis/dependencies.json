@@ -1,0 +1,30 @@
+{
+    "languages": [
+        "PHP",
+        "Go",
+        "HTML",
+        "JavaScript",
+        "CSS",
+        "Shell"
+    ],
+    "frameworks": [
+        "None \u2014 custom PHP (no framework); Go standard library only"
+    ],
+    "runtime": [
+        "PHP 8.2+ (for the guide, tools, and delegated commands)",
+        "A Go toolchain only to build the binary; end users get a prebuilt static binary"
+    ],
+    "external_services": [],
+    "build_tools": [
+        "Go (static binary)",
+        "GitHub Actions (release + CI workflows)",
+        "install.sh / install.php (curl-based installers)"
+    ],
+    "packages": [
+        {
+            "name": "go standard library",
+            "manager": "go modules",
+            "purpose": "go.mod declares no third-party modules \u2014 the CLI uses only the standard library."
+        }
+    ]
+}

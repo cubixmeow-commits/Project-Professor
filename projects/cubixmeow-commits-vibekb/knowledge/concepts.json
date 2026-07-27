@@ -1,0 +1,346 @@
+[
+    {
+        "id": "separation-of-concerns",
+        "name": "Separation of concerns",
+        "definition": "Splitting a system so each part has one clear responsibility and a clean boundary with the others.",
+        "why_it_matters": "VibeKB deliberately splits a native Go front-end (portable install, diagnostics) from a PHP core (all model semantics), so each can evolve without dragging the other along.",
+        "importance": "foundational",
+        "difficulty": "beginner",
+        "verification": "verified",
+        "evidence": [
+            "cmd/vibekb/main.go (package doc)",
+            "internal/cli/cli.go"
+        ],
+        "related_components": [
+            "cli-frontend",
+            "php-core"
+        ],
+        "related_flows": [
+            "delegate-command"
+        ],
+        "prerequisites": [],
+        "examples": [
+            "Go handles `install`/`doctor`; PHP handles `check`/`validate`/`generate`."
+        ]
+    },
+    {
+        "id": "cli-thin-frontend",
+        "name": "Thin CLI front-end",
+        "definition": "A command-line tool that provides a clean interface and delegates real work to a canonical implementation instead of duplicating it.",
+        "why_it_matters": "The vibekb binary is intentionally thin: it gives one professional command with a real install story but never re-implements the model loader.",
+        "importance": "foundational",
+        "difficulty": "beginner",
+        "verification": "verified",
+        "evidence": [
+            "cmd/vibekb/main.go",
+            "internal/cli/cli.go (Run)"
+        ],
+        "related_components": [
+            "cli-frontend"
+        ],
+        "related_flows": [
+            "delegate-command"
+        ],
+        "prerequisites": [
+            "separation-of-concerns"
+        ],
+        "examples": [
+            "`main()` is just `os.Exit(cli.Run(...))`."
+        ]
+    },
+    {
+        "id": "single-source-of-truth",
+        "name": "Single source of truth",
+        "definition": "Keeping exactly one authoritative implementation (or copy) of something so it cannot drift out of sync with itself.",
+        "why_it_matters": "Model parsing, validation, and HTML generation exist once, in PHP. The Go CLI discovers and delegates to it rather than keeping a second, drift-prone loader.",
+        "importance": "foundational",
+        "difficulty": "intermediate",
+        "verification": "verified",
+        "evidence": [
+            "internal/phpcore/phpcore.go (package doc)",
+            "internal/cli/cli.go (delegatedCommands)"
+        ],
+        "related_components": [
+            "php-core",
+            "php-bridge"
+        ],
+        "related_flows": [
+            "delegate-command"
+        ],
+        "prerequisites": [
+            "separation-of-concerns"
+        ],
+        "examples": [
+            "`delegatedCommands` = status, check, affected, bootstrap, validate, generate."
+        ]
+    },
+    {
+        "id": "embedded-filesystem",
+        "name": "Embedded filesystem",
+        "definition": "Bundling files into a compiled binary so it can read them at runtime without any external files present.",
+        "why_it_matters": "The installer reads its whole payload (scaffold + template/manifest.json) from the binary's embedded FS, so a one-line curl install works with no source checkout.",
+        "importance": "important",
+        "difficulty": "intermediate",
+        "verification": "supported",
+        "evidence": [
+            "internal/installer/installer.go (loadManifest, readEmbedded)",
+            "embed.go"
+        ],
+        "related_components": [
+            "installer",
+            "installable-template"
+        ],
+        "related_flows": [
+            "install-into-repo"
+        ],
+        "prerequisites": [],
+        "examples": [
+            "`vibekb install` writes files \"from the binary's embedded filesystem, so no PHP process is launched\"."
+        ]
+    },
+    {
+        "id": "atomic-file-writes",
+        "name": "Atomic file writes",
+        "definition": "Writing to a temporary file and renaming it into place so a reader never observes a partially written file.",
+        "why_it_matters": "Every installed file is written temp-then-rename, so an interrupted install can never leave a half-written model file behind.",
+        "importance": "important",
+        "difficulty": "intermediate",
+        "verification": "verified",
+        "evidence": [
+            "internal/installer/apply.go (writeFileAtomic)"
+        ],
+        "related_components": [
+            "installer"
+        ],
+        "related_flows": [
+            "install-into-repo",
+            "managed-block"
+        ],
+        "prerequisites": [],
+        "examples": [
+            "`os.Rename(tmp, dst)` after writing `dst + \".vibekb-tmp\"`."
+        ]
+    },
+    {
+        "id": "idempotent-integration",
+        "name": "Idempotent integration",
+        "definition": "An operation that produces the same result no matter how many times it runs \u2014 re-running changes nothing new.",
+        "why_it_matters": "VibeKB edits shared files (AGENTS.md, CLAUDE.md) only inside one marked block; re-running install is a no-op when the body is unchanged, and uninstall removes just the block.",
+        "importance": "important",
+        "difficulty": "intermediate",
+        "verification": "verified",
+        "evidence": [
+            "internal/installer/block.go (blockAction, sha256, markers)"
+        ],
+        "related_components": [
+            "installer"
+        ],
+        "related_flows": [
+            "managed-block"
+        ],
+        "prerequisites": [
+            "atomic-file-writes"
+        ],
+        "examples": [
+            "`<!-- VIBEKB:START v1 -->` \u2026 `<!-- VIBEKB:END -->` with a content hash deciding insert/update/noop."
+        ]
+    },
+    {
+        "id": "durable-knowledge-artifacts",
+        "name": "Durable knowledge artifacts",
+        "definition": "Storing understanding as plain, versionable Markdown/JSON that is the source of truth, rather than inside a database or a generated site.",
+        "why_it_matters": "The .vibekb model \u2014 functionality records, system model, diagrams, memory \u2014 IS the knowledge base. The rendered guide and static site are only views of it.",
+        "importance": "foundational",
+        "difficulty": "beginner",
+        "verification": "verified",
+        "evidence": [
+            "examples/sousmeow/.vibekb/manifest.json (structure)",
+            "SCHEMA.md",
+            "examples/sousmeow/.vibekb/functionality/records/run-recipe.md"
+        ],
+        "related_components": [
+            "durable-model"
+        ],
+        "related_flows": [
+            "render-guide"
+        ],
+        "prerequisites": [],
+        "examples": [
+            "Functionality records are Markdown with YAML front matter; diagrams carry a JSON topology."
+        ]
+    },
+    {
+        "id": "provenance",
+        "name": "Provenance",
+        "definition": "A precise, honest record of where knowledge came from: which repository, branch, and commit were analyzed, by whom, and when.",
+        "why_it_matters": "A VibeKB model records the exact source commit it describes so a reader always knows which version of the software the explanation is about.",
+        "importance": "foundational",
+        "difficulty": "beginner",
+        "verification": "verified",
+        "evidence": [
+            "guide/lib/Provenance.php",
+            "examples/sousmeow/.vibekb/manifest.json (provenance block)"
+        ],
+        "related_components": [
+            "php-core",
+            "durable-model"
+        ],
+        "related_flows": [
+            "provenance-freshness"
+        ],
+        "prerequisites": [
+            "durable-knowledge-artifacts"
+        ],
+        "examples": [
+            "`source_commit: c1617ab (2026-07-16)`, `updates_automatically: false`."
+        ]
+    },
+    {
+        "id": "freshness-boundaries",
+        "name": "Freshness boundaries",
+        "definition": "Being explicit that an explanation reflects one point in time and does not silently update when the source changes.",
+        "why_it_matters": "VibeKB never claims the guide updates itself; a snapshot reflects the analyzed commit, and later source changes require re-analysis and regeneration.",
+        "importance": "important",
+        "difficulty": "beginner",
+        "verification": "verified",
+        "evidence": [
+            "guide/lib/Provenance.php (freshness note)",
+            "examples/sousmeow/.vibekb/manifest.json (freshness_note)"
+        ],
+        "related_components": [
+            "durable-model"
+        ],
+        "related_flows": [
+            "provenance-freshness"
+        ],
+        "prerequisites": [
+            "provenance"
+        ],
+        "examples": [
+            "\"Re-verify against the source before changing any functionality claim.\""
+        ]
+    },
+    {
+        "id": "front-controller-routing",
+        "name": "Front-controller routing",
+        "definition": "Sending every request through one entry script that dispatches to the right view, often by a query parameter.",
+        "why_it_matters": "The guide routes by ?view= through a single index.php, which keeps it deployable on ordinary shared hosting and inside a subfolder with no rewrite rules.",
+        "importance": "supporting",
+        "difficulty": "beginner",
+        "verification": "verified",
+        "evidence": [
+            "guide/index.php (?view routing)"
+        ],
+        "related_components": [
+            "guide-webapp"
+        ],
+        "related_flows": [
+            "render-guide"
+        ],
+        "prerequisites": [],
+        "examples": [
+            "`$view = $_GET['view'] ?? 'overview';`"
+        ]
+    },
+    {
+        "id": "mechanical-vs-semantic-validation",
+        "name": "Mechanical vs. semantic validation",
+        "definition": "The distinction between checks a machine can prove (references resolve, ids unique) and judgements it cannot (did the author understand the software?).",
+        "why_it_matters": "VibeKB's tooling explicitly detects mechanical problems and says so \u2014 it never claims to have verified that a change was understood correctly.",
+        "importance": "foundational",
+        "difficulty": "intermediate",
+        "verification": "verified",
+        "evidence": [
+            "tools/vibekb.php (honesty boundary)",
+            "tools/validate.php",
+            "guide/lib/Content.php (issues)"
+        ],
+        "related_components": [
+            "php-core"
+        ],
+        "related_flows": [
+            "validate-model"
+        ],
+        "prerequisites": [
+            "durable-knowledge-artifacts",
+            "verification-states"
+        ],
+        "examples": [
+            "\"this tool detects things mechanically \u2026 it never interprets what a change means.\""
+        ]
+    },
+    {
+        "id": "verification-states",
+        "name": "Verification states",
+        "definition": "Tagging each claim with how it was established \u2014 verified from source, inferred, or unknown \u2014 instead of asserting everything with equal confidence.",
+        "why_it_matters": "Every functionality record and diagram edge carries a verification state, and the validator rejects unknown ones, keeping the model honest about certainty.",
+        "importance": "important",
+        "difficulty": "beginner",
+        "verification": "verified",
+        "evidence": [
+            "guide/lib/Content.php (unknown verification error)",
+            "examples/sousmeow/.vibekb/diagrams/topology/run-recipe-flow.json"
+        ],
+        "related_components": [
+            "durable-model",
+            "php-core"
+        ],
+        "related_flows": [
+            "validate-model"
+        ],
+        "prerequisites": [
+            "durable-knowledge-artifacts"
+        ],
+        "examples": [
+            "`verification: verified-from-source` vs `inferred-from-source`."
+        ]
+    },
+    {
+        "id": "explainable-graph-topology",
+        "name": "Explainable graph topology",
+        "definition": "Representing a system as nodes and edges where each edge names a concrete mechanism and a one-sentence explanation, so the graph teaches.",
+        "why_it_matters": "VibeKB diagrams carry a JSON topology; an edge is only drawn when a real mechanism can be stated, and the labels read as a sentence.",
+        "importance": "supporting",
+        "difficulty": "intermediate",
+        "verification": "verified",
+        "evidence": [
+            "examples/sousmeow/.vibekb/diagrams/topology/run-recipe-flow.json"
+        ],
+        "related_components": [
+            "durable-model"
+        ],
+        "related_flows": [],
+        "prerequisites": [
+            "durable-knowledge-artifacts"
+        ],
+        "examples": [
+            "\"build-prompt \u2192 run-in-ai: emits copyable prompt\"."
+        ]
+    },
+    {
+        "id": "static-site-generation",
+        "name": "Static site generation",
+        "definition": "Rendering an application's pages ahead of time into plain files that can be hosted anywhere.",
+        "why_it_matters": "The same renderer emits a static /docs snapshot for GitHub Pages by swapping the URL strategy, so the guide works with or without PHP hosting.",
+        "importance": "optional",
+        "difficulty": "intermediate",
+        "verification": "supported",
+        "evidence": [
+            "guide/index.php (DynamicUrlStrategy vs static override)",
+            "tools/generate-static.php"
+        ],
+        "related_components": [
+            "static-generator",
+            "guide-webapp"
+        ],
+        "related_flows": [
+            "render-guide"
+        ],
+        "prerequisites": [
+            "front-controller-routing"
+        ],
+        "examples": [
+            "`php tools/generate-static.php` \u2192 /docs."
+        ]
+    }
+]

@@ -1,0 +1,27 @@
+[
+    {
+        "id": "ex-03-diagnose",
+        "type": "diagnose",
+        "prompt": "`vibekb check` prints \"not inside a VibeKB repository\". Which subsystem failed and what did it look for?",
+        "concepts": [
+            "single-source-of-truth"
+        ],
+        "evidence": [
+            "internal/phpcore/phpcore.go",
+            "internal/cli/cli.go"
+        ],
+        "expected": "phpcore.Discover found no repo root / tools script (no .vibekb/runtime/tools/vibekb.php or tools/vibekb.php above cwd), so delegate refused before running PHP."
+    },
+    {
+        "id": "ex-03-predict",
+        "type": "predict",
+        "prompt": "If validation logic needs to change, how many implementations must you edit, and why?",
+        "concepts": [
+            "single-source-of-truth"
+        ],
+        "evidence": [
+            "guide/lib/Content.php"
+        ],
+        "expected": "One \u2014 the PHP core \u2014 because the Go CLI delegates rather than re-implementing the model."
+    }
+]

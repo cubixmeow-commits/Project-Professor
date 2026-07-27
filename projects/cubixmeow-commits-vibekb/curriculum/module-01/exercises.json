@@ -1,0 +1,40 @@
+[
+    {
+        "id": "ex-01-trace",
+        "type": "trace",
+        "prompt": "Trace what happens, in order, when a developer runs `vibekb doctor`. Which code runs and does any PHP execute?",
+        "concepts": [
+            "cli-thin-frontend",
+            "separation-of-concerns"
+        ],
+        "evidence": [
+            "internal/cli/cli.go"
+        ],
+        "expected": "doctor is a native command handled entirely in Go (cmdDoctor); no PHP is discovered or run because it is not in delegatedCommands."
+    },
+    {
+        "id": "ex-01-locate",
+        "type": "locate",
+        "prompt": "Which files would you inspect to decide whether a given subcommand is native or delegated?",
+        "concepts": [
+            "single-source-of-truth"
+        ],
+        "evidence": [
+            "internal/cli/cli.go"
+        ],
+        "expected": "internal/cli/cli.go \u2014 the Run switch (native cases) and the delegatedCommands map (delegated)."
+    },
+    {
+        "id": "ex-01-explain",
+        "type": "explain",
+        "prompt": "Why does VibeKB keep the Go binary thin instead of implementing the model loader in Go for speed?",
+        "concepts": [
+            "single-source-of-truth",
+            "separation-of-concerns"
+        ],
+        "evidence": [
+            "internal/phpcore/phpcore.go"
+        ],
+        "expected": "A second loader would drift out of sync with the PHP one; a single implementation cannot disagree with itself."
+    }
+]

@@ -1,0 +1,41 @@
+[
+    {
+        "id": "ex-05-explain",
+        "type": "explain",
+        "prompt": "Name one thing `vibekb check` can prove and one it cannot.",
+        "concepts": [
+            "mechanical-vs-semantic-validation"
+        ],
+        "evidence": [
+            "tools/vibekb.php",
+            "tools/validate.php"
+        ],
+        "expected": "Can: references resolve / ids unique / verification states valid. Cannot: that the author correctly understood the software (semantic correctness)."
+    },
+    {
+        "id": "ex-05-diagnose",
+        "type": "diagnose",
+        "prompt": "A diagram edge references a node id that does not exist. Where is this caught, and is it fatal?",
+        "concepts": [
+            "mechanical-vs-semantic-validation",
+            "explainable-graph-topology"
+        ],
+        "evidence": [
+            "guide/lib/Content.php"
+        ],
+        "expected": "The loader records it as an issue; validate.php exits non-zero on such errors \u2014 it is a fatal mechanical failure."
+    },
+    {
+        "id": "ex-05-compare",
+        "type": "compare",
+        "prompt": "How is VibeKB's \"site is a view of durable artifacts\" idea reflected in Project Professor, which you are using now?",
+        "concepts": [
+            "front-controller-routing",
+            "durable-knowledge-artifacts"
+        ],
+        "evidence": [
+            "guide/index.php"
+        ],
+        "expected": "Both render pages by a query-string front controller from committed JSON/Markdown artifacts; SQLite/HTML are views, not the source of truth."
+    }
+]

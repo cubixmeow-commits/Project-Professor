@@ -1,7 +1,6 @@
 .env
 data/*.sqlite
 data/*.sqlite-*
-projects/*
-!projects/.gitkeep
-!.gitkeep
+# Read-only clones of analyzed repositories live here and are never committed.
+.work/
 .DS_Store

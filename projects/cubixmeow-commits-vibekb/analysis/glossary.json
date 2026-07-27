@@ -1,0 +1,32 @@
+[
+    {
+        "term": ".vibekb model",
+        "definition": "The repository-owned Markdown/JSON knowledge base that VibeKB installs and renders.",
+        "evidence": "examples/sousmeow/.vibekb/manifest.json"
+    },
+    {
+        "term": "Functionality record",
+        "definition": "The primary unit of the model: a Markdown file with front matter describing one behavior, its files, and verification state.",
+        "evidence": "examples/sousmeow/.vibekb/functionality/records/run-recipe.md"
+    },
+    {
+        "term": "Managed block",
+        "definition": "The single marked region VibeKB owns inside a shared user file, making integration idempotent and removable.",
+        "evidence": "internal/installer/block.go"
+    },
+    {
+        "term": "Delegated command",
+        "definition": "A vibekb subcommand whose behavior is owned by the PHP core and forwarded to it.",
+        "evidence": "internal/cli/cli.go"
+    },
+    {
+        "term": "Provenance",
+        "definition": "The record of which source repository/commit was analyzed and when, kept distinct from the generation event.",
+        "evidence": "guide/lib/Provenance.php"
+    },
+    {
+        "term": "Topology",
+        "definition": "The JSON node/edge description behind a diagram, where each edge states a concrete mechanism.",
+        "evidence": "examples/sousmeow/.vibekb/diagrams/topology/run-recipe-flow.json"
+    }
+]

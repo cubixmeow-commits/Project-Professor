@@ -38,5 +38,20 @@ final class Database
             throw new \RuntimeException('Unable to read the database schema.');
         }
         $this->pdo->exec($schema);
+
+        // Additive column migrations for databases created by an earlier schema.
+        // CREATE TABLE IF NOT EXISTS never alters an existing table, so columns
+        // added after V1 are backfilled here, guarded so re-running is safe.
+        $this->addColumnIfMissing('projects', 'frameworks_json', "TEXT NOT NULL DEFAULT '[]'");
+        $this->addColumnIfMissing('projects', 'analysis_scope', 'TEXT');
+    }
+
+    private function addColumnIfMissing(string $table, string $column, string $definition): void
+    {
+        $statement = $this->pdo->query('PRAGMA table_info(' . $table . ')');
+        $existing = $statement === false ? [] : array_column($statement->fetchAll(), 'name');
+        if (!in_array($column, $existing, true)) {
+            $this->pdo->exec('ALTER TABLE ' . $table . ' ADD COLUMN ' . $column . ' ' . $definition);
+        }
     }
 }

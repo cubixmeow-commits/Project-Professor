@@ -1,0 +1,39 @@
+[
+    {
+        "id": "ex-04-explain",
+        "type": "explain",
+        "prompt": "Why write to a temp file and rename, instead of writing the destination directly?",
+        "concepts": [
+            "atomic-file-writes"
+        ],
+        "evidence": [
+            "internal/installer/apply.go"
+        ],
+        "expected": "Rename is atomic, so an interrupted or concurrent read never sees a partially written file."
+    },
+    {
+        "id": "ex-04-predict",
+        "type": "predict",
+        "prompt": "You run `vibekb install` three times. How many managed blocks end up in AGENTS.md and why?",
+        "concepts": [
+            "idempotent-integration"
+        ],
+        "evidence": [
+            "internal/installer/block.go"
+        ],
+        "expected": "Exactly one \u2014 the block engine detects the existing markers and no-ops (or updates) rather than appending a new block."
+    },
+    {
+        "id": "ex-04-modify",
+        "type": "modify",
+        "prompt": "Before changing what VibeKB writes into AGENTS.md, which components and flows could be affected?",
+        "concepts": [
+            "idempotent-integration"
+        ],
+        "evidence": [
+            "internal/installer/block.go",
+            "template/manifest.json"
+        ],
+        "expected": "The installer component and the install-into-repo / managed-block flows; the template payload defines the block body and ownership."
+    }
+]
