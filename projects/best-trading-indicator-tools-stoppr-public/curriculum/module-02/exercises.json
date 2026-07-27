@@ -1,0 +1,52 @@
+[
+    {
+        "id": "m02-e01",
+        "type": "diagnose",
+        "prompt": "A free user somehow calls markOnboardingComplete. What does OnboardingProgressService do in a non-debug build, and which service does it consult?",
+        "concepts": [
+            "subscription-as-access-control"
+        ],
+        "evidence": [
+            "lib/features/onboarding/data/services/onboarding_progress_service.dart"
+        ],
+        "expected": "It calls SubscriptionService.isPaidSubscriber; if unpaid it logs/returns without setting onboarding_completed (debug/TestFlight bypass exists)."
+    },
+    {
+        "id": "m02-e02",
+        "type": "compare",
+        "prompt": "Compare who is allowed to grant 'paid' access in SubscriptionService.isPaidSubscriber: list the bypasses and the two real payment checks.",
+        "concepts": [
+            "subscription-as-access-control"
+        ],
+        "evidence": [
+            "lib/core/subscription/subscription_service.dart"
+        ],
+        "expected": "Bypasses: kDebugMode, TestFlight, emails applereviews2025@gmail.com and hello@stoppr.app. Real checks: Superwall SubscriptionStatusActive OR RevenueCat activeSubscriptions/entitlements."
+    },
+    {
+        "id": "m02-e03",
+        "type": "trace",
+        "prompt": "Trace from PrePaywallScreen to MainScaffold after a successful purchase. Name the purchase bridge class and the post-purchase handler class.",
+        "concepts": [
+            "purchase-controller-bridge",
+            "post-purchase-side-effects"
+        ],
+        "evidence": [
+            "lib/core/superwall/superwall_purchase_controller.dart",
+            "lib/core/subscription/post_purchase_handler.dart"
+        ],
+        "expected": "Superwall placement → SuperwallPurchaseController (RevenueCat fulfill) → PostPurchaseHandler → congratulations / later MainScaffold via cold-start paid path."
+    },
+    {
+        "id": "m02-e04",
+        "type": "predict",
+        "prompt": "OnboardingScreen3's BlocListener receives authenticatedFreeUser. Where does the user go next — MainScaffold or deeper onboarding? Cite the screen.",
+        "concepts": [
+            "bloc-auth-state"
+        ],
+        "evidence": [
+            "lib/features/onboarding/presentation/screens/onboarding_screen3.dart"
+        ],
+        "expected": "Deeper onboarding (e.g. OnboardingScreen5Radar path), not MainScaffold; paid states navigate to MainScaffold."
+    }
+]

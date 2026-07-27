@@ -1,0 +1,41 @@
+[
+    {
+        "id": "m03-e01",
+        "type": "explain",
+        "prompt": "Why does resetStreakCounter write both SharedPreferences and Firestore? What third surface does it also update?",
+        "concepts": [
+            "dual-write-local-and-cloud",
+            "streak-as-elapsed-time"
+        ],
+        "evidence": [
+            "lib/core/streak/streak_service.dart"
+        ],
+        "expected": "Local prefs drive fast UI/widgets; Firestore syncs the account; HomeWidget data is also updated."
+    },
+    {
+        "id": "m03-e02",
+        "type": "compare",
+        "prompt": "After a daily-check-in relapse, which data syncs to Firestore (streak vs relapse history)? What does that imply if the user reinstalls?",
+        "concepts": [
+            "local-only-event-log",
+            "dual-write-local-and-cloud"
+        ],
+        "evidence": [
+            "lib/core/relapse/relapse_service.dart",
+            "lib/core/streak/streak_service.dart"
+        ],
+        "expected": "Streak start timestamp syncs; relapse history is local-only and would be lost on reinstall unless other code (not in RelapseService) syncs it."
+    },
+    {
+        "id": "m03-e03",
+        "type": "trace",
+        "prompt": "Outline the pledge lifecycle from startPledge to savePledgeCheckIn, including the pending flag's role.",
+        "concepts": [
+            "pending-checkin-pattern"
+        ],
+        "evidence": [
+            "lib/core/pledges/pledge_service.dart"
+        ],
+        "expected": "startPledge writes local+Firestore active pledge → after end, hasPendingCheckIn/pending flag → Home overlay → savePledgeCheckIn updates outcome/stats and clears local active state."
+    }
+]

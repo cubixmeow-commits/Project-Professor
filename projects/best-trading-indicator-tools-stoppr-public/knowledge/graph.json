@@ -1,0 +1,444 @@
+{
+    "nodes": [
+        {
+            "id": "app-bootstrap",
+            "label": "App bootstrap (main)",
+            "kind": "component"
+        },
+        {
+            "id": "env-config",
+            "label": "Environment configuration",
+            "kind": "component"
+        },
+        {
+            "id": "auth-layer",
+            "label": "Authentication layer",
+            "kind": "component"
+        },
+        {
+            "id": "onboarding-funnel",
+            "label": "Onboarding funnel",
+            "kind": "component"
+        },
+        {
+            "id": "onboarding-progress",
+            "label": "Onboarding progress service",
+            "kind": "component"
+        },
+        {
+            "id": "subscription-gating",
+            "label": "Subscription gating (Superwall + RevenueCat)",
+            "kind": "component"
+        },
+        {
+            "id": "main-shell",
+            "label": "Main app shell",
+            "kind": "component"
+        },
+        {
+            "id": "streak-system",
+            "label": "Sugar-free streak system",
+            "kind": "component"
+        },
+        {
+            "id": "relapse-tracking",
+            "label": "Relapse tracking",
+            "kind": "component"
+        },
+        {
+            "id": "panic-intervention",
+            "label": "Panic / craving intervention",
+            "kind": "component"
+        },
+        {
+            "id": "pledge-system",
+            "label": "Daily pledge system",
+            "kind": "component"
+        },
+        {
+            "id": "accountability",
+            "label": "Accountability partners",
+            "kind": "component"
+        },
+        {
+            "id": "nutrition-tracking",
+            "label": "Nutrition / food scanning",
+            "kind": "component"
+        },
+        {
+            "id": "community",
+            "label": "Community feed and chat",
+            "kind": "component"
+        },
+        {
+            "id": "learn-content",
+            "label": "Learn content (videos + articles)",
+            "kind": "component"
+        },
+        {
+            "id": "fasting-recipes",
+            "label": "Fasting and recipes",
+            "kind": "component"
+        },
+        {
+            "id": "user-repository",
+            "label": "User repository",
+            "kind": "component"
+        },
+        {
+            "id": "android-widgets",
+            "label": "Android home-screen widgets",
+            "kind": "component"
+        },
+        {
+            "id": "firebase-rules",
+            "label": "Firestore security rules",
+            "kind": "component"
+        },
+        {
+            "id": "cold-start-routing",
+            "label": "Cold start → first screen",
+            "kind": "flow"
+        },
+        {
+            "id": "onboarding-to-paywall",
+            "label": "Onboarding funnel → paywall",
+            "kind": "flow"
+        },
+        {
+            "id": "purchase-to-main",
+            "label": "Purchase → congratulations → main app",
+            "kind": "flow"
+        },
+        {
+            "id": "auth-during-onboarding",
+            "label": "Sign-in during onboarding (paid vs free)",
+            "kind": "flow"
+        },
+        {
+            "id": "relapse-resets-streak",
+            "label": "Daily check-in relapse resets streak",
+            "kind": "flow"
+        },
+        {
+            "id": "panic-button-flow",
+            "label": "Panic button craving intervention",
+            "kind": "flow"
+        },
+        {
+            "id": "pledge-lifecycle",
+            "label": "Pledge start → pending check-in → save",
+            "kind": "flow"
+        },
+        {
+            "id": "food-scan-log",
+            "label": "Food scan → nutrition log",
+            "kind": "flow"
+        },
+        {
+            "id": "widget-deeplink",
+            "label": "Android widget deep link into a feature",
+            "kind": "flow"
+        },
+        {
+            "id": "imperative-startup-routing",
+            "label": "Imperative startup routing",
+            "kind": "concept"
+        },
+        {
+            "id": "dual-persistence-verification",
+            "label": "Dual persistence verification",
+            "kind": "concept"
+        },
+        {
+            "id": "subscription-as-access-control",
+            "label": "Subscription as access control",
+            "kind": "concept"
+        },
+        {
+            "id": "onboarding-first-monetization",
+            "label": "Onboarding-first monetization",
+            "kind": "concept"
+        },
+        {
+            "id": "progress-resume",
+            "label": "Progress resume cursor",
+            "kind": "concept"
+        },
+        {
+            "id": "paywall-placement",
+            "label": "Remote paywall placement",
+            "kind": "concept"
+        },
+        {
+            "id": "purchase-controller-bridge",
+            "label": "Purchase controller bridge",
+            "kind": "concept"
+        },
+        {
+            "id": "post-purchase-side-effects",
+            "label": "Post-purchase side effects",
+            "kind": "concept"
+        },
+        {
+            "id": "bloc-auth-state",
+            "label": "Cubit/Bloc auth state machine",
+            "kind": "concept"
+        },
+        {
+            "id": "streak-as-elapsed-time",
+            "label": "Streak as elapsed time from a start timestamp",
+            "kind": "concept"
+        },
+        {
+            "id": "dual-write-local-and-cloud",
+            "label": "Dual-write local and cloud",
+            "kind": "concept"
+        },
+        {
+            "id": "local-only-event-log",
+            "label": "Local-only event log",
+            "kind": "concept"
+        },
+        {
+            "id": "in-memory-flow-orchestration",
+            "label": "In-memory flow orchestration",
+            "kind": "concept"
+        },
+        {
+            "id": "deep-link-entrypoints",
+            "label": "Deep-link feature entrypoints",
+            "kind": "concept"
+        },
+        {
+            "id": "native-flutter-bridge",
+            "label": "Native–Flutter bridge for launch intents",
+            "kind": "concept"
+        },
+        {
+            "id": "pending-checkin-pattern",
+            "label": "Pending check-in pattern",
+            "kind": "concept"
+        },
+        {
+            "id": "external-ai-integration",
+            "label": "External AI integration for domain input",
+            "kind": "concept"
+        },
+        {
+            "id": "user-subcollection-persistence",
+            "label": "User-scoped Firestore subcollections",
+            "kind": "concept"
+        },
+        {
+            "id": "feature-module-layout",
+            "label": "Feature-first Flutter module layout",
+            "kind": "concept"
+        },
+        {
+            "id": "env-secret-boundary",
+            "label": "Environment secret boundary",
+            "kind": "concept"
+        }
+    ],
+    "edges": [
+        {
+            "source": "app-bootstrap",
+            "target": "cold-start-routing",
+            "relationship": "implements",
+            "explanation": "main.dart owns the cold-start decision tree that selects the first screen."
+        },
+        {
+            "source": "imperative-startup-routing",
+            "target": "cold-start-routing",
+            "relationship": "explains",
+            "explanation": "The flow is procedural code in _checkOnboardingProgress, not declarative router redirects."
+        },
+        {
+            "source": "dual-persistence-verification",
+            "target": "cold-start-routing",
+            "relationship": "explains",
+            "explanation": "Firestore then SharedPreferences onboarding flags feed the routing decision."
+        },
+        {
+            "source": "subscription-gating",
+            "target": "cold-start-routing",
+            "relationship": "gates",
+            "explanation": "isPaidSubscriber decides paywall vs MainScaffold after onboarding status is known."
+        },
+        {
+            "source": "subscription-as-access-control",
+            "target": "subscription-gating",
+            "relationship": "embodied-by",
+            "explanation": "Access authority is Superwall/RevenueCat, with explicit bypasses for debug/TestFlight/special emails."
+        },
+        {
+            "source": "onboarding-funnel",
+            "target": "onboarding-to-paywall",
+            "relationship": "implements",
+            "explanation": "Feature screens and PrePaywallScreen realize the onboarding-first monetization path."
+        },
+        {
+            "source": "onboarding-first-monetization",
+            "target": "onboarding-to-paywall",
+            "relationship": "explains",
+            "explanation": "Paywall is intentionally late in the funnel after educational investment."
+        },
+        {
+            "source": "progress-resume",
+            "target": "onboarding-progress",
+            "relationship": "embodied-by",
+            "explanation": "OnboardingProgressService stores the screen cursor used to rebuild mid-funnel."
+        },
+        {
+            "source": "paywall-placement",
+            "target": "onboarding-to-paywall",
+            "relationship": "explains",
+            "explanation": "registerPlacement connects the Flutter funnel to remotely configured Superwall campaigns."
+        },
+        {
+            "source": "subscription-gating",
+            "target": "purchase-to-main",
+            "relationship": "implements",
+            "explanation": "Purchase controller + post-purchase handler turn a store transaction into app access."
+        },
+        {
+            "source": "purchase-controller-bridge",
+            "target": "purchase-to-main",
+            "relationship": "explains",
+            "explanation": "Superwall UI fulfills through RevenueCat inside SuperwallPurchaseController."
+        },
+        {
+            "source": "post-purchase-side-effects",
+            "target": "purchase-to-main",
+            "relationship": "explains",
+            "explanation": "PostPurchaseHandler updates streak/profile and navigates to congratulations."
+        },
+        {
+            "source": "auth-layer",
+            "target": "auth-during-onboarding",
+            "relationship": "implements",
+            "explanation": "AuthService + AuthCubit classify signed-in users as paid or free for funnel branching."
+        },
+        {
+            "source": "bloc-auth-state",
+            "target": "auth-during-onboarding",
+            "relationship": "explains",
+            "explanation": "Typed auth states let BlocListeners navigate without duplicating RevenueCat checks in every widget."
+        },
+        {
+            "source": "streak-system",
+            "target": "relapse-resets-streak",
+            "relationship": "implements",
+            "explanation": "resetStreakCounter is the clock rewrite triggered after a relapse is logged."
+        },
+        {
+            "source": "streak-as-elapsed-time",
+            "target": "streak-system",
+            "relationship": "explains",
+            "explanation": "The streak is derived from streak_start_timestamp, not only a day counter."
+        },
+        {
+            "source": "dual-write-local-and-cloud",
+            "target": "relapse-resets-streak",
+            "relationship": "explains",
+            "explanation": "Reset updates SharedPreferences, Firestore, and HomeWidget data together."
+        },
+        {
+            "source": "local-only-event-log",
+            "target": "relapse-tracking",
+            "relationship": "explains",
+            "explanation": "Relapse timestamps stay on-device even though the streak clock syncs to Firestore."
+        },
+        {
+            "source": "panic-intervention",
+            "target": "panic-button-flow",
+            "relationship": "implements",
+            "explanation": "PanicFlowManager owns the randomized multi-screen coping session."
+        },
+        {
+            "source": "in-memory-flow-orchestration",
+            "target": "panic-button-flow",
+            "relationship": "explains",
+            "explanation": "Static shuffled state means the crisis path is a session UX, not a persisted document."
+        },
+        {
+            "source": "deep-link-entrypoints",
+            "target": "widget-deeplink",
+            "relationship": "explains",
+            "explanation": "stoppr:// hosts from widgets become pending_widget_deeplink routes after bootstrap."
+        },
+        {
+            "source": "android-widgets",
+            "target": "widget-deeplink",
+            "relationship": "implements",
+            "explanation": "Kotlin AppWidgetProviders emit the custom-scheme intents Flutter later handles."
+        },
+        {
+            "source": "native-flutter-bridge",
+            "target": "widget-deeplink",
+            "relationship": "explains",
+            "explanation": "Launch intents are queued until Flutter finishes SDK init and routing."
+        },
+        {
+            "source": "pledge-system",
+            "target": "pledge-lifecycle",
+            "relationship": "implements",
+            "explanation": "PledgeService start/pending/save methods back the Home pledge overlays."
+        },
+        {
+            "source": "pending-checkin-pattern",
+            "target": "pledge-lifecycle",
+            "relationship": "explains",
+            "explanation": "Outcome capture is deferred until after the pledge window via a pending flag."
+        },
+        {
+            "source": "nutrition-tracking",
+            "target": "food-scan-log",
+            "relationship": "implements",
+            "explanation": "FoodScannerScreen + NutritionRepository turn a photo into Firestore food logs."
+        },
+        {
+            "source": "external-ai-integration",
+            "target": "food-scan-log",
+            "relationship": "explains",
+            "explanation": "Groq vision structures messy camera input before persistence."
+        },
+        {
+            "source": "user-subcollection-persistence",
+            "target": "food-scan-log",
+            "relationship": "explains",
+            "explanation": "Logs land under users/{uid}/food_logs protected by auth-scoped rules."
+        },
+        {
+            "source": "feature-module-layout",
+            "target": "main-shell",
+            "relationship": "structures",
+            "explanation": "MainScaffold tabs map onto feature modules under lib/features while shared services live in lib/core."
+        },
+        {
+            "source": "env-secret-boundary",
+            "target": "env-config",
+            "relationship": "explains",
+            "explanation": "EnvConfig keeps third-party credentials out of Dart source and behind dotenv."
+        },
+        {
+            "source": "onboarding-progress",
+            "target": "subscription-gating",
+            "relationship": "depends-on",
+            "explanation": "markOnboardingComplete refuses to flip completion unless isPaidSubscriber is true (except debug bypasses)."
+        },
+        {
+            "source": "main-shell",
+            "target": "streak-system",
+            "relationship": "uses",
+            "explanation": "HomeScreen displays and resets the sugar-free streak that StreakService owns."
+        },
+        {
+            "source": "main-shell",
+            "target": "panic-intervention",
+            "relationship": "uses",
+            "explanation": "Home's panic affordance is the primary entry into the craving intervention flow."
+        }
+    ]
+}

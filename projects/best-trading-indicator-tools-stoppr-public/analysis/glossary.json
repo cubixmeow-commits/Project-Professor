@@ -1,0 +1,59 @@
+[
+    {
+        "term": "OnboardingScreen",
+        "definition": "Enum of funnel steps persisted by OnboardingProgressService so the app can resume mid-onboarding.",
+        "evidence": [
+            "lib/features/onboarding/data/services/onboarding_progress_service.dart"
+        ]
+    },
+    {
+        "term": "isPaidSubscriber",
+        "definition": "SubscriptionService method that grants access from Superwall/RevenueCat (plus debug/TestFlight/special-email bypasses), not from Firestore fields.",
+        "evidence": [
+            "lib/core/subscription/subscription_service.dart"
+        ]
+    },
+    {
+        "term": "streak_start_timestamp",
+        "definition": "Local SharedPreferences key (and mirrored Firestore field) marking when the current sugar-free streak began.",
+        "evidence": [
+            "lib/core/streak/streak_service.dart"
+        ]
+    },
+    {
+        "term": "PanicFlowManager",
+        "definition": "Static in-memory orchestrator that randomizes craving-intervention trick screens for one panic session.",
+        "evidence": [
+            "lib/features/app/services/panic_flow_manager.dart"
+        ]
+    },
+    {
+        "term": "PrePaywallScreen",
+        "definition": "Onboarding screen that registers Superwall placements after the educational funnel.",
+        "evidence": [
+            "lib/features/onboarding/presentation/screens/pre_paywall.dart"
+        ]
+    },
+    {
+        "term": "MainScaffold",
+        "definition": "Tabbed shell for the paid application experience.",
+        "evidence": [
+            "lib/features/app/presentation/screens/main_scaffold.dart"
+        ]
+    },
+    {
+        "term": "stoppr://",
+        "definition": "Custom URL scheme used by Android home-screen widgets to deep-link into features.",
+        "evidence": [
+            "lib/main.dart",
+            "android/app/src/main/kotlin/com/stoppr/sugar/app/PanicWidgetProvider.kt"
+        ]
+    },
+    {
+        "term": "EnvConfig",
+        "definition": "Thin accessors over flutter_dotenv for third-party API keys.",
+        "evidence": [
+            "lib/core/config/env_config.dart"
+        ]
+    }
+]

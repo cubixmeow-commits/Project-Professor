@@ -1,0 +1,60 @@
+{
+    "schema_version": 2,
+    "slug": "best-trading-indicator-tools-stoppr-public",
+    "repository": {
+        "url": "https://github.com/best-trading-indicator-tools/stoppr-public",
+        "owner": "best-trading-indicator-tools",
+        "name": "stoppr-public",
+        "description": "Flutter mobile app that helps users quit sugar via onboarding-first monetization, streak/panic/pledge recovery loops, and Firebase-backed social/nutrition features.",
+        "default_branch": "main",
+        "branch_analyzed": "main",
+        "commit_analyzed": "882f8f3c45ab8d1e4135e50e764102c5afeef7ca",
+        "primary_language": "Dart",
+        "languages": [
+            "Dart",
+            "Swift",
+            "Makefile",
+            "Kotlin",
+            "Ruby",
+            "Objective-C"
+        ],
+        "frameworks": [
+            "Flutter",
+            "firebase (Auth, Firestore, Messaging, Analytics, Storage, Crashlytics)",
+            "flutter_bloc / Cubit",
+            "Superwall",
+            "RevenueCat (purchases_flutter)",
+            "Mixpanel"
+        ],
+        "license": "MIT License",
+        "size_kb": 115170,
+        "stars": 6
+    },
+    "provenance": {
+        "source_repository": "https://github.com/best-trading-indicator-tools/stoppr-public",
+        "branch": "main",
+        "commit_analyzed": "882f8f3c45ab8d1e4135e50e764102c5afeef7ca",
+        "analyzed_at": "2026-07-27",
+        "analyzed_by": "Cursor Cloud Agent — Project Professor analysis pipeline",
+        "analysis_scope": "Cold-start routing, auth/subscription gating, onboarding progress, streak/relapse, panic intervention, pledges, and Android widget deep links were traced through source. Nutrition scan, community, learn, recipes, fasting, and accountability were mapped from repositories/rules with supporting evidence; Cloud Function bodies and live Superwall placement IDs are outside this public tree.",
+        "verification_summary": "Bootstrap, subscription access control, onboarding completion gate, streak reset, and panic flow orchestration are verified from source. Feature modules beyond Home hub entry points are supported. Backend function implementations and production paywall campaign names are unknown.",
+        "updates_automatically": false,
+        "freshness_note": "This learning project describes commit 882f8f3c45ab analyzed on 2026-07-27. The source repository may have changed since this analysis; re-analyze to reflect later changes."
+    },
+    "pipeline": {
+        "status": "complete",
+        "stages": {
+            "inventory": "complete",
+            "repository_model": "complete",
+            "flows": "complete",
+            "concepts": "complete",
+            "knowledge_graph": "complete",
+            "prerequisites": "complete",
+            "curriculum": "complete",
+            "lessons": "complete",
+            "validation": "complete"
+        }
+    },
+    "created_at": "2026-07-27T18:14:25+00:00",
+    "updated_at": "2026-07-27T18:24:40+00:00"
+}

@@ -1,0 +1,130 @@
+{
+    "runtime": [
+        {
+            "name": "Flutter/Dart SDK",
+            "kind": "platform",
+            "evidence": [
+                "pubspec.yaml"
+            ],
+            "verification": "verified"
+        },
+        {
+            "name": "Firebase (Auth, Firestore, Messaging, Analytics, Storage, Crashlytics, Functions client)",
+            "kind": "backend-as-a-service",
+            "evidence": [
+                "pubspec.yaml",
+                "lib/main.dart",
+                "firestore.rules"
+            ],
+            "verification": "verified"
+        },
+        {
+            "name": "RevenueCat (purchases_flutter)",
+            "kind": "subscriptions",
+            "evidence": [
+                "pubspec.yaml",
+                "lib/core/subscription/subscription_service.dart"
+            ],
+            "verification": "verified"
+        },
+        {
+            "name": "Superwall (superwallkit_flutter)",
+            "kind": "paywalls",
+            "evidence": [
+                "pubspec.yaml",
+                "lib/core/superwall/superwall_purchase_controller.dart"
+            ],
+            "verification": "verified"
+        },
+        {
+            "name": "Mixpanel",
+            "kind": "analytics",
+            "evidence": [
+                "pubspec.yaml",
+                "lib/core/analytics/mixpanel_service.dart"
+            ],
+            "verification": "verified"
+        },
+        {
+            "name": "AppsFlyer",
+            "kind": "attribution",
+            "evidence": [
+                "lib/core/analytics/appsflyer_service.dart"
+            ],
+            "verification": "supported"
+        },
+        {
+            "name": "Crisp",
+            "kind": "support-chat",
+            "evidence": [
+                "lib/core/chat/crisp_service.dart"
+            ],
+            "verification": "supported"
+        },
+        {
+            "name": "OpenAI / Groq / Replicate",
+            "kind": "ai-apis",
+            "evidence": [
+                "lib/main.dart",
+                "lib/core/config/env_config.dart",
+                "lib/features/nutrition/presentation/screens/food_scanner_screen.dart"
+            ],
+            "verification": "supported"
+        },
+        {
+            "name": "Edamam / Spoonacular",
+            "kind": "recipe-apis",
+            "evidence": [
+                "lib/features/recipes/data/repositories/recipe_repository.dart",
+                "lib/core/config/env_config.dart"
+            ],
+            "verification": "supported"
+        },
+        {
+            "name": "Mux (learn videos)",
+            "kind": "video-hosting",
+            "evidence": [
+                "lib/features/learn/presentation/cubit/learn_video_cubit.dart"
+            ],
+            "verification": "inferred"
+        }
+    ],
+    "devtools": [
+        {
+            "name": "flutter_bloc / bloc",
+            "kind": "state-management",
+            "evidence": [
+                "pubspec.yaml",
+                "lib/core/auth/cubit/auth_cubit.dart"
+            ],
+            "verification": "verified"
+        },
+        {
+            "name": "freezed_annotation / json_annotation",
+            "kind": "codegen",
+            "evidence": [
+                "pubspec.yaml"
+            ],
+            "verification": "supported"
+        },
+        {
+            "name": "flutter_dotenv",
+            "kind": "config",
+            "evidence": [
+                "pubspec.yaml",
+                "lib/main.dart"
+            ],
+            "verification": "verified"
+        },
+        {
+            "name": "shared_preferences / flutter_secure_storage / home_widget",
+            "kind": "local-storage",
+            "evidence": [
+                "pubspec.yaml",
+                "lib/core/streak/streak_service.dart"
+            ],
+            "verification": "verified"
+        }
+    ],
+    "notes": "Cloud Function implementations are not in this repository; the Flutter client calls generateShareToken, verifyShareToken, respondToShareRequest, and scheduleMetaStartTrial. .env.local in the public tree contains placeholder key names only — real secrets must not be committed."
+}
