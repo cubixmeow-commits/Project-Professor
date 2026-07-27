@@ -15,6 +15,8 @@ session_start();
 $database = new Database();
 $projects = new ProjectRepository($database->connection());
 $error = null;
+$basePath = rtrim(str_replace('\\', '/', dirname((string) ($_SERVER['SCRIPT_NAME'] ?? '/'))), '/');
+$basePath = $basePath === '.' ? '' : $basePath;
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $token = (string) ($_POST['csrf_token'] ?? '');
@@ -25,12 +27,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $metadata = (new GitHubRepository())->fetch((string) ($_POST['repository_url'] ?? ''));
             $existing = $projects->findByUrl($metadata['github_url']);
             if ($existing !== null) {
-                header('Location: /?project=' . $existing['id']);
+                header('Location: ' . $basePath . '/?project=' . $existing['id']);
                 exit;
             }
             $artifactPath = (new ArtifactBuilder())->create($metadata);
             $id = $projects->create($metadata, $artifactPath);
-            header('Location: /?project=' . $id . '&created=1');
+            header('Location: ' . $basePath . '/?project=' . $id . '&created=1');
             exit;
         } catch (Throwable $exception) {
             $error = $exception->getMessage();
@@ -55,11 +57,11 @@ function e(?string $value): string
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title><?= e($appName) ?> — Your software library</title>
     <meta name="description" content="Turn public GitHub repositories into durable learning projects.">
-    <link rel="stylesheet" href="/assets/app.css">
+    <link rel="stylesheet" href="<?= e($basePath) ?>/assets/app.css">
 </head>
 <body>
 <header class="topbar">
-    <a class="brand" href="/" aria-label="Project Professor home"><span>PP</span><?= e($appName) ?></a>
+    <a class="brand" href="<?= e($basePath) ?>/" aria-label="Project Professor home"><span>PP</span><?= e($appName) ?></a>
     <div class="status"><i></i> Local-first library</div>
 </header>
 
@@ -124,7 +126,7 @@ function e(?string $value): string
         <?php else: ?>
             <div class="cards">
                 <?php foreach ($library as $project): ?>
-                    <a class="card" href="/?project=<?= (int) $project['id'] ?>">
+                    <a class="card" href="<?= e($basePath) ?>/?project=<?= (int) $project['id'] ?>">
                         <div class="card-top">
                             <span class="repo-mark"><?= e(strtoupper(substr($project['repository'], 0, 2))) ?></span>
                             <span class="ready"><?= e($project['status']) ?></span>
