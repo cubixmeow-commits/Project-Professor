@@ -115,8 +115,36 @@ The analysis is driven by durable instructions, not an undocumented prompt.
 5. Commit the artifacts under `projects/<slug>/` and push. After deployment the
    hosted app imports and displays them.
 
-Other commands: `php tools/professor.php list | status <slug> | sync`.
+Other commands: `php tools/professor.php list | add <github_url> | status <slug> | sync`.
 The durable pointer for agents is [`.agent/PROJECT_PROFESSOR_ANALYZE.md`](.agent/PROJECT_PROFESSOR_ANALYZE.md).
+
+## Draining the queue from a cloud agent
+
+The analysis queue lives in the **server's** SQLite index (populated when you add
+repositories in the web app) and is not in git — so a cloud agent working from a
+fresh clone can't see it directly. The deployed site exposes a read-only JSON API
+for exactly this:
+
+| Endpoint | Returns |
+|----------|---------|
+| `GET /api.php` (or `?resource=queue`) | repositories still needing analysis, each with URL, target commit, resume stage, and ready-to-run commands |
+| `GET /api.php?resource=projects` | every project + status |
+| `GET /api.php?resource=brief&slug=<slug>` | a machine-readable analysis brief for one project |
+
+The API is read-only and exposes only public repository URLs and commits — never
+secrets. Tell a cloud coding agent:
+
+> 1. `GET https://<your-site>/api.php` to list the queued repositories.
+> 2. For each item, in a clone of Project Professor, run its `commands`:
+>    `php tools/professor.php add <github_url>` → then follow
+>    `prompts/ANALYZE_REPOSITORY.md` to analyze it →
+>    `php tools/professor.php validate <slug>`.
+> 3. Commit `projects/<slug>/` and push.
+
+On the next deploy, `ProjectSync` imports the committed artifacts and the server
+marks each queued repository `complete`, so it drops out of the queue and appears
+as a finished course. `add` re-creates the workspace locally because the server
+cannot push to git itself; it is idempotent, so re-running is safe.
 
 ## Validation: mechanical vs. semantic
 
