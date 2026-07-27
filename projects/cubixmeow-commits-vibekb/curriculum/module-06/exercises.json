@@ -1,0 +1,45 @@
+[
+    {
+        "id": "ex-06-trace",
+        "type": "trace",
+        "prompt": "End to end: a developer curl-installs VibeKB into a repo, then an agent runs `vibekb check`. Trace both actions across the Go/PHP boundary.",
+        "concepts": [
+            "embedded-filesystem",
+            "single-source-of-truth",
+            "mechanical-vs-semantic-validation"
+        ],
+        "evidence": [
+            "internal/installer/installer.go",
+            "internal/phpcore/phpcore.go",
+            "tools/vibekb.php"
+        ],
+        "expected": "Install is native Go reading the embedded payload (no PHP); check is delegated: Discover finds PHP + tools/vibekb.php, which loads the model and validates it, exiting non-zero on errors."
+    },
+    {
+        "id": "ex-06-diagnose",
+        "type": "diagnose",
+        "prompt": "A teammate edited the generated /docs HTML to fix a wrong sentence, but it reverted. Why, and where should they have edited?",
+        "concepts": [
+            "durable-knowledge-artifacts",
+            "static-site-generation"
+        ],
+        "evidence": [
+            "tools/generate-static.php",
+            "guide/index.php"
+        ],
+        "expected": "/docs is regenerated from the .vibekb model; the fix must go into the relevant functionality record, then regenerate."
+    },
+    {
+        "id": "ex-06-predict",
+        "type": "predict",
+        "prompt": "The analyzed source repository gets 40 new commits. What does the VibeKB guide show, and what must happen for it to reflect the changes?",
+        "concepts": [
+            "freshness-boundaries",
+            "provenance"
+        ],
+        "evidence": [
+            "guide/lib/Provenance.php"
+        ],
+        "expected": "It still shows the old analyzed commit (updates_automatically:false); an agent must re-analyze and regenerate, recording new provenance."
+    }
+]

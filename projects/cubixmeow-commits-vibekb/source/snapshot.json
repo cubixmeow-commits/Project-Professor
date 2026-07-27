@@ -1,0 +1,30 @@
+{
+    "note": "Project Professor stores references and analysis, not a copy of the source repository. VibeKB was cloned read-only and never modified.",
+    "commit_analyzed": "9911cc1e9f636a682cf8ef0773588ee9bb834662",
+    "inspected_paths": [
+        "go.mod",
+        "cmd/vibekb/main.go",
+        "internal/cli/cli.go",
+        "internal/phpcore/phpcore.go",
+        "internal/installer/installer.go",
+        "internal/installer/apply.go",
+        "internal/installer/block.go",
+        "template/manifest.json",
+        "guide/index.php",
+        "guide/lib/Content.php",
+        "guide/lib/Provenance.php",
+        "guide/lib/UrlStrategy.php",
+        "tools/vibekb.php",
+        "tools/validate.php",
+        "tools/generate-static.php",
+        ".vibekb/manifest.json",
+        "ARCHITECTURE.md",
+        "SCHEMA.md",
+        "README.md",
+        "install.sh",
+        "examples/sousmeow/.vibekb/manifest.json",
+        "examples/sousmeow/.vibekb/functionality/records/run-recipe.md",
+        "examples/sousmeow/.vibekb/diagrams/topology/run-recipe-flow.json"
+    ],
+    "structure_summary": "Go CLI (cmd/, internal/) + canonical PHP core (guide/, tools/) + durable model (.vibekb/) + installable payload (template/) + bundled example (examples/sousmeow)."
+}

@@ -1,0 +1,55 @@
+{
+    "schema_version": 2,
+    "slug": "cubixmeow-commits-vibekb",
+    "repository": {
+        "url": "https://github.com/cubixmeow-commits/VibeKB",
+        "owner": "cubixmeow-commits",
+        "name": "VibeKB",
+        "description": "A living, repository-owned software knowledge base: a Go CLI plus a canonical PHP core that installs a durable .vibekb model into any repository and renders it as a guide.",
+        "default_branch": "main",
+        "branch_analyzed": "main",
+        "commit_analyzed": "9911cc1e9f636a682cf8ef0773588ee9bb834662",
+        "primary_language": "PHP",
+        "languages": [
+            "PHP",
+            "Go",
+            "HTML",
+            "JavaScript",
+            "CSS",
+            "Shell"
+        ],
+        "frameworks": [
+            "None \u2014 custom PHP (no framework); Go standard library only (no external modules)"
+        ],
+        "license": null,
+        "size_kb": 0,
+        "stars": 0
+    },
+    "provenance": {
+        "source_repository": "https://github.com/cubixmeow-commits/VibeKB",
+        "branch": "main",
+        "commit_analyzed": "9911cc1e9f636a682cf8ef0773588ee9bb834662",
+        "analyzed_at": "2026-07-27",
+        "analyzed_by": "Claude Code \u2014 Project Professor analysis pipeline",
+        "analysis_scope": "Architecture, CLI/PHP delegation boundary, native installer (atomic writes + managed block), the durable .vibekb model, guide rendering, and the validation pipeline were traced from source. The static generator and the full installable template payload are supported-from-source but were not line-traced end to end.",
+        "verification_summary": "Core architecture, delegation, install safety, model loading, and validation are verified from source. Static site generation and some template payload details are supported/inferred.",
+        "updates_automatically": false,
+        "freshness_note": "This learning project describes commit 9911cc1e9f63 analyzed on 2026-07-27. The source repository may have changed since this analysis; re-analyze to reflect later changes."
+    },
+    "pipeline": {
+        "status": "complete",
+        "stages": {
+            "inventory": "complete",
+            "repository_model": "complete",
+            "flows": "complete",
+            "concepts": "complete",
+            "knowledge_graph": "complete",
+            "prerequisites": "complete",
+            "curriculum": "complete",
+            "lessons": "complete",
+            "validation": "complete"
+        }
+    },
+    "created_at": "2026-07-27T08:33:09+00:00",
+    "updated_at": "2026-07-27T08:33:09+00:00"
+}

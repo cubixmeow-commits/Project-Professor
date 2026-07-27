@@ -3,6 +3,6 @@ deployment:
   tasks:
     - export DEPLOYPATH=/home/iainmcok/public_html/pp/
     - /bin/mkdir -p "$DEPLOYPATH"
-    - /usr/bin/rsync -a --delete --exclude='.git/' --exclude='.env' --exclude='data/*.sqlite*' --exclude='projects/*' --exclude='tests/' ./ "$DEPLOYPATH"
+    - /usr/bin/rsync -a --delete --exclude='.git/' --exclude='.work/' --exclude='.env' --exclude='data/*.sqlite*' --exclude='tests/' ./ "$DEPLOYPATH"
     - /bin/mkdir -p "$DEPLOYPATH/data" "$DEPLOYPATH/projects"
     - /bin/chmod 775 "$DEPLOYPATH/data" "$DEPLOYPATH/projects"

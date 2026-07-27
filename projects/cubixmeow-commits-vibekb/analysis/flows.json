@@ -1,0 +1,402 @@
+[
+    {
+        "id": "install-into-repo",
+        "name": "Install VibeKB into a repository",
+        "summary": "vibekb install scaffolds .vibekb/ from the embedded payload without running PHP, and refuses to overwrite VibeKB's own model.",
+        "importance": "foundational",
+        "verification": "verified",
+        "concepts": [
+            "embedded-filesystem",
+            "atomic-file-writes",
+            "idempotent-integration",
+            "separation-of-concerns"
+        ],
+        "nodes": [
+            {
+                "id": "invoke",
+                "title": "Developer runs `vibekb install [target]`",
+                "detail": "cli.Run dispatches \"install\" to the native installer; no PHP is involved.",
+                "evidence": [
+                    "internal/cli/cli.go"
+                ]
+            },
+            {
+                "id": "load-payload",
+                "title": "Load the embedded manifest",
+                "detail": "The installer reads template/manifest.json from the binary's embedded filesystem to learn which files to write and the ownership rules.",
+                "evidence": [
+                    "internal/installer/installer.go (loadManifest)",
+                    "template/manifest.json"
+                ]
+            },
+            {
+                "id": "resolve-target",
+                "title": "Resolve and guard the target",
+                "detail": "Resolves the target directory and refuses if it is VibeKB's own self-hosted repo, so the canonical model can never be replaced by a fresh one.",
+                "evidence": [
+                    "internal/installer/installer.go (resolveTarget, isSelfHostedRepo)"
+                ]
+            },
+            {
+                "id": "write-files",
+                "title": "Write scaffold files atomically",
+                "detail": "Each file is written via a temp file + rename so a reader never sees a half-written file.",
+                "evidence": [
+                    "internal/installer/apply.go (writeFileAtomic)"
+                ]
+            },
+            {
+                "id": "managed-block",
+                "title": "Integrate shared files via a managed block",
+                "detail": "Shared user files (AGENTS.md, CLAUDE.md) are edited only inside one marked block; everything else is preserved byte-for-byte.",
+                "evidence": [
+                    "internal/installer/block.go"
+                ]
+            }
+        ],
+        "edges": [
+            {
+                "from": "invoke",
+                "to": "load-payload",
+                "relationship": "reads",
+                "explanation": "Before touching disk the installer loads its embedded payload, so the source repository need not exist at install time."
+            },
+            {
+                "from": "load-payload",
+                "to": "resolve-target",
+                "relationship": "then-guards",
+                "explanation": "With the manifest loaded, the installer resolves where to write and refuses unsafe targets before any write happens."
+            },
+            {
+                "from": "resolve-target",
+                "to": "write-files",
+                "relationship": "writes",
+                "explanation": "Only after the target passes the safety check are scaffold files written, each one atomically."
+            },
+            {
+                "from": "write-files",
+                "to": "managed-block",
+                "relationship": "then-integrates",
+                "explanation": "Owned files are written first; shared files are touched last and only inside a single managed block."
+            }
+        ]
+    },
+    {
+        "id": "delegate-command",
+        "name": "Delegate a model command to the PHP core",
+        "summary": "Model-semantic commands (status, check, validate, generate) are forwarded to the one PHP implementation.",
+        "importance": "foundational",
+        "verification": "verified",
+        "concepts": [
+            "single-source-of-truth",
+            "cli-thin-frontend",
+            "separation-of-concerns"
+        ],
+        "nodes": [
+            {
+                "id": "cmd",
+                "title": "Developer runs e.g. `vibekb check`",
+                "detail": "Run() looks the subcommand up in delegatedCommands and, if present, forwards it.",
+                "evidence": [
+                    "internal/cli/cli.go (delegatedCommands, delegate)"
+                ]
+            },
+            {
+                "id": "discover",
+                "title": "Discover PHP + the tools script",
+                "detail": "phpcore.Discover resolves a PHP executable and finds the nearest VibeKB repo root and vibekb.php.",
+                "evidence": [
+                    "internal/phpcore/phpcore.go (Discover, locateToolsScript)"
+                ]
+            },
+            {
+                "id": "guard",
+                "title": "Guard: repo and PHP present",
+                "detail": "If not inside a VibeKB repo, or PHP is missing, it prints an actionable error instead of guessing.",
+                "evidence": [
+                    "internal/cli/cli.go (delegate error branches)"
+                ]
+            },
+            {
+                "id": "handoff",
+                "title": "Hand off to tools/vibekb.php",
+                "detail": "The PHP CLI runs the actual model operation \u2014 the only place the model is parsed.",
+                "evidence": [
+                    "internal/phpcore/phpcore.go (Delegate)",
+                    "tools/vibekb.php"
+                ]
+            }
+        ],
+        "edges": [
+            {
+                "from": "cmd",
+                "to": "discover",
+                "relationship": "triggers",
+                "explanation": "A delegated subcommand triggers discovery of the PHP core rather than any Go-side model logic."
+            },
+            {
+                "from": "discover",
+                "to": "guard",
+                "relationship": "then-checks",
+                "explanation": "Discovery results are checked so a missing repo or PHP produces a clear message, not a crash."
+            },
+            {
+                "from": "guard",
+                "to": "handoff",
+                "relationship": "delegates-to",
+                "explanation": "When the environment is valid, control is handed to the single PHP implementation of the operation."
+            }
+        ]
+    },
+    {
+        "id": "render-guide",
+        "name": "Render the guide for a request",
+        "summary": "A single index.php routes by ?view= and renders each page from the repository-owned .vibekb model.",
+        "importance": "important",
+        "verification": "verified",
+        "concepts": [
+            "front-controller-routing",
+            "durable-knowledge-artifacts",
+            "provenance"
+        ],
+        "nodes": [
+            {
+                "id": "request",
+                "title": "HTTP request with ?view=",
+                "detail": "The front controller reads the view name, defaulting to \"overview\".",
+                "evidence": [
+                    "guide/index.php"
+                ]
+            },
+            {
+                "id": "locate",
+                "title": "Locate + confine the content root",
+                "detail": "The active model is the repo's own .vibekb; an override is confined to a directory named .vibekb so the guide can never read arbitrary paths.",
+                "evidence": [
+                    "guide/index.php (vibekb_locate_content_root, override guard)"
+                ]
+            },
+            {
+                "id": "load",
+                "title": "Content::load() parses the model",
+                "detail": "The loader reads records/diagrams/system and records structural issues as it goes.",
+                "evidence": [
+                    "guide/lib/Content.php (load)"
+                ]
+            },
+            {
+                "id": "provenance",
+                "title": "Compute provenance",
+                "detail": "Source-commit vs generation facts are normalized so the page can state honestly what it describes and how fresh it is.",
+                "evidence": [
+                    "guide/lib/Provenance.php"
+                ]
+            },
+            {
+                "id": "render",
+                "title": "Render the view template",
+                "detail": "The chosen template renders from the loaded model; the site is only a view.",
+                "evidence": [
+                    "guide/templates/*.php"
+                ]
+            }
+        ],
+        "edges": [
+            {
+                "from": "request",
+                "to": "locate",
+                "relationship": "resolves",
+                "explanation": "The request first resolves which .vibekb model to read, with a guard that confines the path."
+            },
+            {
+                "from": "locate",
+                "to": "load",
+                "relationship": "then-parses",
+                "explanation": "Once the model root is known, the canonical loader parses it and collects any issues."
+            },
+            {
+                "from": "load",
+                "to": "provenance",
+                "relationship": "then-derives",
+                "explanation": "From the loaded manifest the provenance layer derives honest source/freshness labels."
+            },
+            {
+                "from": "provenance",
+                "to": "render",
+                "relationship": "renders",
+                "explanation": "The view renders the parsed model plus provenance \u2014 the HTML never becomes the source of truth."
+            }
+        ]
+    },
+    {
+        "id": "validate-model",
+        "name": "Validate the model (consistency gate)",
+        "summary": "The PHP validator detects duplicate ids, missing fields, unknown verification states, and broken links, and exits non-zero on real errors.",
+        "importance": "foundational",
+        "verification": "verified",
+        "concepts": [
+            "mechanical-vs-semantic-validation",
+            "verification-states",
+            "durable-knowledge-artifacts"
+        ],
+        "nodes": [
+            {
+                "id": "run",
+                "title": "Run `vibekb check` / validate.php",
+                "detail": "The self-maintenance CLI loads the model through the same loader the guide uses.",
+                "evidence": [
+                    "tools/vibekb.php",
+                    "tools/validate.php"
+                ]
+            },
+            {
+                "id": "structural",
+                "title": "Collect structural issues",
+                "detail": "Duplicate ids, missing required fields, unknown status/verification, and unresolved depends_on / memory / file links are recorded as errors or warnings.",
+                "evidence": [
+                    "guide/lib/Content.php (issues)"
+                ]
+            },
+            {
+                "id": "provenance-check",
+                "title": "Check provenance completeness",
+                "detail": "A publishable snapshot must record source_repository and source_commit; missing ones are flagged.",
+                "evidence": [
+                    "tools/validate.php (provenance completeness)"
+                ]
+            },
+            {
+                "id": "exit",
+                "title": "Exit non-zero on error",
+                "detail": "Definite errors fail the gate; drift and staleness are reported but not fatal unless strict.",
+                "evidence": [
+                    "tools/validate.php (exit codes)",
+                    "tools/vibekb.php (honesty boundary)"
+                ]
+            }
+        ],
+        "edges": [
+            {
+                "from": "run",
+                "to": "structural",
+                "relationship": "produces",
+                "explanation": "Loading the model produces the structural issue list that the gate is built on."
+            },
+            {
+                "from": "structural",
+                "to": "provenance-check",
+                "relationship": "then-adds",
+                "explanation": "On top of structural checks, publishable-model checks confirm provenance is present."
+            },
+            {
+                "from": "provenance-check",
+                "to": "exit",
+                "relationship": "decides",
+                "explanation": "The collected errors decide the exit code \u2014 mechanical failures block, semantic correctness is explicitly out of scope."
+            }
+        ]
+    },
+    {
+        "id": "managed-block",
+        "name": "Idempotent managed-block integration",
+        "summary": "VibeKB edits shared files only inside one versioned marked block that is insertable, updatable, and removable without touching anything else.",
+        "importance": "important",
+        "verification": "verified",
+        "concepts": [
+            "idempotent-integration",
+            "atomic-file-writes"
+        ],
+        "nodes": [
+            {
+                "id": "find",
+                "title": "Find the block markers",
+                "detail": "Looks for <!-- VIBEKB:START vN --> \u2026 <!-- VIBEKB:END -->.",
+                "evidence": [
+                    "internal/installer/block.go (markers)"
+                ]
+            },
+            {
+                "id": "decide",
+                "title": "Decide insert / update / noop",
+                "detail": "A content hash decides the action so re-running install produces no change when the body is identical.",
+                "evidence": [
+                    "internal/installer/block.go (blockAction, sha256)"
+                ]
+            },
+            {
+                "id": "apply",
+                "title": "Apply, preserving everything else",
+                "detail": "Only the block body is replaced; line-endings and trailing newline are preserved byte-for-byte outside it.",
+                "evidence": [
+                    "internal/installer/block.go"
+                ]
+            }
+        ],
+        "edges": [
+            {
+                "from": "find",
+                "to": "decide",
+                "relationship": "informs",
+                "explanation": "Whether a block already exists informs whether this is an insert, an update, or a no-op."
+            },
+            {
+                "from": "decide",
+                "to": "apply",
+                "relationship": "then-writes",
+                "explanation": "The chosen action is applied so integration is idempotent and reversible."
+            }
+        ]
+    },
+    {
+        "id": "provenance-freshness",
+        "name": "State provenance and freshness honestly",
+        "summary": "The model records the exact source commit analyzed and never claims to update itself; the guide surfaces this.",
+        "importance": "important",
+        "verification": "verified",
+        "concepts": [
+            "provenance",
+            "freshness-boundaries",
+            "durable-knowledge-artifacts"
+        ],
+        "nodes": [
+            {
+                "id": "record",
+                "title": "Record source commit in manifest",
+                "detail": "manifest.json carries source_repository, source_commit, analyzed, and updates_automatically:false.",
+                "evidence": [
+                    "examples/sousmeow/.vibekb/manifest.json (provenance)"
+                ]
+            },
+            {
+                "id": "separate",
+                "title": "Separate source vs generation facts",
+                "detail": "Provenance never conflates the analyzed source commit with the generation event that produced the output.",
+                "evidence": [
+                    "guide/lib/Provenance.php"
+                ]
+            },
+            {
+                "id": "surface",
+                "title": "Surface freshness to the reader",
+                "detail": "The reader always sees which commit is described and that later changes require re-analysis.",
+                "evidence": [
+                    "guide/lib/Provenance.php (objective labels)"
+                ]
+            }
+        ],
+        "edges": [
+            {
+                "from": "record",
+                "to": "separate",
+                "relationship": "feeds",
+                "explanation": "The recorded manifest facts feed the provenance layer, which keeps source and generation distinct."
+            },
+            {
+                "from": "separate",
+                "to": "surface",
+                "relationship": "renders",
+                "explanation": "Those honest labels are what the guide surfaces, so freshness is never overstated."
+            }
+        ]
+    }
+]

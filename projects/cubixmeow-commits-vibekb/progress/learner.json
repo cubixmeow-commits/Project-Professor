@@ -1,0 +1,13 @@
+{
+    "profile": {
+        "assumed_known": [
+            "basic programming",
+            "reading a codebase",
+            "the command line"
+        ],
+        "goal": "Genuinely understand how VibeKB is architected and why."
+    },
+    "concepts": [],
+    "completed_lessons": [],
+    "understanding_percent": 0
+}

@@ -1,0 +1,171 @@
+[
+    {
+        "id": "cli-frontend",
+        "name": "Go CLI front-end",
+        "type": "command-line interface",
+        "purpose": "A single portable command (vibekb) shipped as one static binary. It owns only language-independent commands (version, doctor, install) natively and forwards every model-semantic command to the PHP core.",
+        "important_files": [
+            "cmd/vibekb/main.go",
+            "internal/cli/cli.go"
+        ],
+        "depends_on": [
+            "php-bridge",
+            "installer"
+        ],
+        "used_by": [],
+        "verification": "verified",
+        "evidence": [
+            "cmd/vibekb/main.go",
+            "internal/cli/cli.go (delegatedCommands map, Run dispatch)"
+        ],
+        "learner_importance": "high"
+    },
+    {
+        "id": "php-bridge",
+        "name": "PHP discovery bridge",
+        "type": "runtime adapter",
+        "purpose": "Locates a usable PHP executable and the surrounding VibeKB repository, then delegates model-semantic subcommands to tools/vibekb.php so there is exactly one model loader.",
+        "important_files": [
+            "internal/phpcore/phpcore.go"
+        ],
+        "depends_on": [
+            "php-core"
+        ],
+        "used_by": [
+            "cli-frontend"
+        ],
+        "verification": "verified",
+        "evidence": [
+            "internal/phpcore/phpcore.go (Discover, locateToolsScript, Delegate)"
+        ],
+        "learner_importance": "medium"
+    },
+    {
+        "id": "installer",
+        "name": "Native installer",
+        "type": "installer",
+        "purpose": "Performs a fully native, repository-safe installation from the binary's embedded payload: scaffolds .vibekb/, writes files atomically, and integrates with shared user files only through a single managed block. Never launches PHP and never overwrites VibeKB's own self-hosted model.",
+        "important_files": [
+            "internal/installer/installer.go",
+            "internal/installer/apply.go",
+            "internal/installer/block.go",
+            "template/manifest.json"
+        ],
+        "depends_on": [
+            "installable-template"
+        ],
+        "used_by": [
+            "cli-frontend"
+        ],
+        "verification": "verified",
+        "evidence": [
+            "internal/installer/installer.go (Run, isSelfHostedRepo)",
+            "internal/installer/apply.go (writeFileAtomic)",
+            "internal/installer/block.go (managed-block engine)"
+        ],
+        "learner_importance": "high"
+    },
+    {
+        "id": "php-core",
+        "name": "Canonical PHP core",
+        "type": "domain core",
+        "purpose": "The single source of truth for the content model: parses the .vibekb model, validates it, maps files to functionality, and generates output. Everything semantic lives here so the Go front-end never needs a second, drift-prone implementation.",
+        "important_files": [
+            "guide/lib/Content.php",
+            "guide/lib/Provenance.php",
+            "tools/vibekb.php"
+        ],
+        "depends_on": [
+            "durable-model"
+        ],
+        "used_by": [
+            "php-bridge",
+            "guide-webapp",
+            "static-generator"
+        ],
+        "verification": "verified",
+        "evidence": [
+            "guide/lib/Content.php (load + issues)",
+            "tools/vibekb.php (status/check/validate/generate)"
+        ],
+        "learner_importance": "high"
+    },
+    {
+        "id": "durable-model",
+        "name": "Durable .vibekb model",
+        "type": "knowledge store",
+        "purpose": "Repository-owned Markdown + JSON that IS the knowledge base: manifest, functionality records (the primary unit), system model, source-grounded diagrams with topologies, and memory (warnings/decisions). The rendered site is only a view of this.",
+        "important_files": [
+            ".vibekb/manifest.json",
+            "examples/sousmeow/.vibekb/functionality/records/run-recipe.md",
+            "examples/sousmeow/.vibekb/diagrams/topology/run-recipe-flow.json"
+        ],
+        "depends_on": [],
+        "used_by": [
+            "php-core"
+        ],
+        "verification": "verified",
+        "evidence": [
+            "examples/sousmeow/.vibekb/manifest.json (provenance, structure)",
+            "SCHEMA.md"
+        ],
+        "learner_importance": "high"
+    },
+    {
+        "id": "guide-webapp",
+        "name": "PHP guide web app",
+        "type": "web front controller",
+        "purpose": "A single index.php that routes by ?view= and renders each page from the repository-owned .vibekb model. Query-string routing keeps it deployable on ordinary shared hosting and in a subfolder.",
+        "important_files": [
+            "guide/index.php",
+            "guide/lib/UrlStrategy.php"
+        ],
+        "depends_on": [
+            "php-core"
+        ],
+        "used_by": [],
+        "verification": "verified",
+        "evidence": [
+            "guide/index.php (?view routing, content-root confinement)"
+        ],
+        "learner_importance": "medium"
+    },
+    {
+        "id": "static-generator",
+        "name": "Static snapshot generator",
+        "type": "build tool",
+        "purpose": "Regenerates a static /docs snapshot of the guide (for GitHub Pages) by rendering each view with a static URL strategy. A snapshot reflects the source commit at generation time and does not update itself.",
+        "important_files": [
+            "tools/generate-static.php"
+        ],
+        "depends_on": [
+            "guide-webapp",
+            "php-core"
+        ],
+        "used_by": [],
+        "verification": "supported",
+        "evidence": [
+            "tools/vibekb.php (generate delegates to the static generator)",
+            "guide/index.php (DynamicUrlStrategy vs static override)"
+        ],
+        "learner_importance": "low"
+    },
+    {
+        "id": "installable-template",
+        "name": "Installable template payload",
+        "type": "embedded payload",
+        "purpose": "The embedded manifest that defines exactly which files an install writes, the integration adapters, and the ownership rules that keep installs repository-safe.",
+        "important_files": [
+            "template/manifest.json"
+        ],
+        "depends_on": [],
+        "used_by": [
+            "installer"
+        ],
+        "verification": "supported",
+        "evidence": [
+            "internal/installer/installer.go (loadManifest, embedded template/manifest.json)"
+        ],
+        "learner_importance": "low"
+    }
+]

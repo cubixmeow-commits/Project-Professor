@@ -1,0 +1,70 @@
+{
+    "nodes": [
+        "separation-of-concerns",
+        "cli-thin-frontend",
+        "single-source-of-truth",
+        "embedded-filesystem",
+        "atomic-file-writes",
+        "idempotent-integration",
+        "durable-knowledge-artifacts",
+        "provenance",
+        "freshness-boundaries",
+        "front-controller-routing",
+        "mechanical-vs-semantic-validation",
+        "verification-states",
+        "explainable-graph-topology",
+        "static-site-generation"
+    ],
+    "edges": [
+        {
+            "from": "separation-of-concerns",
+            "to": "cli-thin-frontend",
+            "reason": "Understand separation-of-concerns before cli-thin-frontend."
+        },
+        {
+            "from": "separation-of-concerns",
+            "to": "single-source-of-truth",
+            "reason": "Understand separation-of-concerns before single-source-of-truth."
+        },
+        {
+            "from": "atomic-file-writes",
+            "to": "idempotent-integration",
+            "reason": "Understand atomic-file-writes before idempotent-integration."
+        },
+        {
+            "from": "durable-knowledge-artifacts",
+            "to": "provenance",
+            "reason": "Understand durable-knowledge-artifacts before provenance."
+        },
+        {
+            "from": "provenance",
+            "to": "freshness-boundaries",
+            "reason": "Understand provenance before freshness-boundaries."
+        },
+        {
+            "from": "durable-knowledge-artifacts",
+            "to": "mechanical-vs-semantic-validation",
+            "reason": "Understand durable-knowledge-artifacts before mechanical-vs-semantic-validation."
+        },
+        {
+            "from": "verification-states",
+            "to": "mechanical-vs-semantic-validation",
+            "reason": "Understand verification-states before mechanical-vs-semantic-validation."
+        },
+        {
+            "from": "durable-knowledge-artifacts",
+            "to": "verification-states",
+            "reason": "Understand durable-knowledge-artifacts before verification-states."
+        },
+        {
+            "from": "durable-knowledge-artifacts",
+            "to": "explainable-graph-topology",
+            "reason": "Understand durable-knowledge-artifacts before explainable-graph-topology."
+        },
+        {
+            "from": "front-controller-routing",
+            "to": "static-site-generation",
+            "reason": "Understand front-controller-routing before static-site-generation."
+        }
+    ]
+}

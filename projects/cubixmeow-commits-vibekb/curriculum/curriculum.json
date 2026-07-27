@@ -1,0 +1,176 @@
+{
+    "title": "Understanding VibeKB",
+    "summary": "The shortest honest path from \"what is this?\" to a working mental model of VibeKB: a thin Go CLI over a canonical PHP core that installs and renders a durable, honest, repository-owned knowledge model.",
+    "learner_profile": {
+        "assumed_known": [
+            "basic programming",
+            "reading a codebase",
+            "the command line"
+        ],
+        "goal": "Genuinely understand how VibeKB is architected and why."
+    },
+    "modules": [
+        {
+            "id": "module-01",
+            "order": 1,
+            "title": "Meet VibeKB",
+            "summary": "What the software is, and following one important action (install) through the code.",
+            "concepts": [
+                "separation-of-concerns",
+                "cli-thin-frontend",
+                "embedded-filesystem",
+                "atomic-file-writes",
+                "idempotent-integration"
+            ],
+            "lessons": [
+                {
+                    "id": "m01-l01",
+                    "title": "What VibeKB actually is",
+                    "file": "module-01/lesson-01.md",
+                    "summary": "The thin Go front-end and the delegation boundary.",
+                    "concepts": [
+                        "separation-of-concerns",
+                        "cli-thin-frontend",
+                        "single-source-of-truth"
+                    ]
+                },
+                {
+                    "id": "m01-l02",
+                    "title": "Follow an install through the code",
+                    "file": "module-01/lesson-02.md",
+                    "summary": "Embedded payload, atomic writes, managed block.",
+                    "concepts": [
+                        "embedded-filesystem",
+                        "atomic-file-writes",
+                        "idempotent-integration"
+                    ]
+                }
+            ],
+            "exercises": "module-01/exercises.json"
+        },
+        {
+            "id": "module-02",
+            "order": 2,
+            "title": "The durable model",
+            "summary": "Where the knowledge lives, how honesty is built into it, and how provenance/freshness work.",
+            "concepts": [
+                "durable-knowledge-artifacts",
+                "verification-states",
+                "provenance",
+                "freshness-boundaries",
+                "explainable-graph-topology"
+            ],
+            "lessons": [
+                {
+                    "id": "m02-l01",
+                    "title": "The knowledge lives in the repository",
+                    "file": "module-02/lesson-01.md",
+                    "summary": "The .vibekb model and verification states.",
+                    "concepts": [
+                        "durable-knowledge-artifacts",
+                        "verification-states"
+                    ]
+                },
+                {
+                    "id": "m02-l02",
+                    "title": "Provenance and freshness",
+                    "file": "module-02/lesson-02.md",
+                    "summary": "Recording the analyzed commit; never claiming to auto-update.",
+                    "concepts": [
+                        "provenance",
+                        "freshness-boundaries",
+                        "durable-knowledge-artifacts"
+                    ]
+                }
+            ],
+            "exercises": "module-02/exercises.json"
+        },
+        {
+            "id": "module-03",
+            "order": 3,
+            "title": "One source of truth",
+            "summary": "How the Go CLI discovers PHP and delegates so the model has exactly one implementation.",
+            "concepts": [
+                "single-source-of-truth",
+                "cli-thin-frontend",
+                "separation-of-concerns"
+            ],
+            "lessons": [
+                {
+                    "id": "m03-l01",
+                    "title": "One model loader, discovered and delegated",
+                    "file": "module-03/lesson-01.md",
+                    "summary": "phpcore.Discover and the delegation handoff.",
+                    "concepts": [
+                        "single-source-of-truth",
+                        "separation-of-concerns"
+                    ]
+                }
+            ],
+            "exercises": "module-03/exercises.json"
+        },
+        {
+            "id": "module-04",
+            "order": 4,
+            "title": "Repository-safe integration",
+            "summary": "Atomic writes and the idempotent managed block that make install safe on real projects.",
+            "concepts": [
+                "atomic-file-writes",
+                "idempotent-integration",
+                "embedded-filesystem"
+            ],
+            "lessons": [
+                {
+                    "id": "m04-l01",
+                    "title": "Installing without breaking the repository",
+                    "file": "module-04/lesson-01.md",
+                    "summary": "temp-then-rename and the versioned managed block.",
+                    "concepts": [
+                        "atomic-file-writes",
+                        "idempotent-integration"
+                    ]
+                }
+            ],
+            "exercises": "module-04/exercises.json"
+        },
+        {
+            "id": "module-05",
+            "order": 5,
+            "title": "Validation & rendering",
+            "summary": "What the consistency gate can and cannot prove, and how the guide renders the model.",
+            "concepts": [
+                "mechanical-vs-semantic-validation",
+                "verification-states",
+                "front-controller-routing",
+                "static-site-generation"
+            ],
+            "lessons": [
+                {
+                    "id": "m05-l01",
+                    "title": "What validation can and cannot prove",
+                    "file": "module-05/lesson-01.md",
+                    "summary": "Mechanical vs semantic; front-controller and static output.",
+                    "concepts": [
+                        "mechanical-vs-semantic-validation",
+                        "front-controller-routing",
+                        "static-site-generation"
+                    ]
+                }
+            ],
+            "exercises": "module-05/exercises.json"
+        },
+        {
+            "id": "module-06",
+            "order": 6,
+            "title": "Prove you understand it",
+            "summary": "Trace, diagnose, and predict across the whole system to demonstrate understanding.",
+            "concepts": [
+                "single-source-of-truth",
+                "freshness-boundaries",
+                "mechanical-vs-semantic-validation"
+            ],
+            "lessons": [],
+            "exercises": "module-06/exercises.json"
+        }
+    ]
+}

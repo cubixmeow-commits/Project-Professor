@@ -1,0 +1,212 @@
+{
+    "nodes": [
+        {
+            "id": "separation-of-concerns",
+            "label": "Separation of concerns",
+            "kind": "concept"
+        },
+        {
+            "id": "cli-thin-frontend",
+            "label": "Thin CLI front-end",
+            "kind": "concept"
+        },
+        {
+            "id": "single-source-of-truth",
+            "label": "Single source of truth",
+            "kind": "concept"
+        },
+        {
+            "id": "embedded-filesystem",
+            "label": "Embedded filesystem",
+            "kind": "concept"
+        },
+        {
+            "id": "atomic-file-writes",
+            "label": "Atomic file writes",
+            "kind": "concept"
+        },
+        {
+            "id": "idempotent-integration",
+            "label": "Idempotent integration",
+            "kind": "concept"
+        },
+        {
+            "id": "durable-knowledge-artifacts",
+            "label": "Durable knowledge artifacts",
+            "kind": "concept"
+        },
+        {
+            "id": "provenance",
+            "label": "Provenance",
+            "kind": "concept"
+        },
+        {
+            "id": "freshness-boundaries",
+            "label": "Freshness boundaries",
+            "kind": "concept"
+        },
+        {
+            "id": "front-controller-routing",
+            "label": "Front-controller routing",
+            "kind": "concept"
+        },
+        {
+            "id": "mechanical-vs-semantic-validation",
+            "label": "Mechanical vs. semantic validation",
+            "kind": "concept"
+        },
+        {
+            "id": "verification-states",
+            "label": "Verification states",
+            "kind": "concept"
+        },
+        {
+            "id": "explainable-graph-topology",
+            "label": "Explainable graph topology",
+            "kind": "concept"
+        },
+        {
+            "id": "static-site-generation",
+            "label": "Static site generation",
+            "kind": "concept"
+        },
+        {
+            "id": "cli-frontend",
+            "label": "Go CLI",
+            "kind": "component"
+        },
+        {
+            "id": "php-bridge",
+            "label": "PHP bridge",
+            "kind": "component"
+        },
+        {
+            "id": "installer",
+            "label": "Installer",
+            "kind": "component"
+        },
+        {
+            "id": "php-core",
+            "label": "PHP core",
+            "kind": "component"
+        },
+        {
+            "id": "durable-model",
+            "label": ".vibekb model",
+            "kind": "component"
+        },
+        {
+            "id": "guide-webapp",
+            "label": "Guide web app",
+            "kind": "component"
+        },
+        {
+            "id": "static-generator",
+            "label": "Static generator",
+            "kind": "component"
+        },
+        {
+            "id": "installable-template",
+            "label": "Template payload",
+            "kind": "component"
+        }
+    ],
+    "edges": [
+        {
+            "source": "cli-frontend",
+            "target": "php-bridge",
+            "relationship": "delegates-via",
+            "explanation": "The Go CLI routes model commands through the PHP discovery bridge instead of doing model work itself."
+        },
+        {
+            "source": "php-bridge",
+            "target": "php-core",
+            "relationship": "invokes",
+            "explanation": "The bridge locates PHP and runs tools/vibekb.php, the single model implementation."
+        },
+        {
+            "source": "php-core",
+            "target": "durable-model",
+            "relationship": "reads",
+            "explanation": "The PHP core parses the repository-owned .vibekb model to do anything."
+        },
+        {
+            "source": "installer",
+            "target": "installable-template",
+            "relationship": "reads",
+            "explanation": "The installer reads the embedded template payload to know which files to scaffold."
+        },
+        {
+            "source": "installer",
+            "target": "durable-model",
+            "relationship": "scaffolds",
+            "explanation": "Installation writes a fresh .vibekb model into the target repository."
+        },
+        {
+            "source": "guide-webapp",
+            "target": "php-core",
+            "relationship": "uses",
+            "explanation": "The guide front controller renders pages using the same PHP loader."
+        },
+        {
+            "source": "static-generator",
+            "target": "guide-webapp",
+            "relationship": "renders-with",
+            "explanation": "The static generator drives the guide renderer with a static URL strategy to emit /docs."
+        },
+        {
+            "source": "cli-frontend",
+            "target": "cli-thin-frontend",
+            "relationship": "demonstrates",
+            "explanation": "The tiny main() delegating to cli.Run is a concrete thin-frontend example."
+        },
+        {
+            "source": "php-bridge",
+            "target": "single-source-of-truth",
+            "relationship": "demonstrates",
+            "explanation": "Discovering and delegating to one PHP core is how VibeKB avoids a second model loader."
+        },
+        {
+            "source": "installer",
+            "target": "atomic-file-writes",
+            "relationship": "demonstrates",
+            "explanation": "writeFileAtomic is the installer's temp-then-rename technique."
+        },
+        {
+            "source": "installer",
+            "target": "idempotent-integration",
+            "relationship": "demonstrates",
+            "explanation": "The managed block makes re-running install a no-op."
+        },
+        {
+            "source": "installer",
+            "target": "embedded-filesystem",
+            "relationship": "demonstrates",
+            "explanation": "The installer reads its payload from the binary's embedded FS."
+        },
+        {
+            "source": "durable-model",
+            "target": "durable-knowledge-artifacts",
+            "relationship": "demonstrates",
+            "explanation": "The .vibekb directory is the durable-artifact idea made concrete."
+        },
+        {
+            "source": "durable-model",
+            "target": "provenance",
+            "relationship": "records",
+            "explanation": "The model manifest records the analyzed source commit."
+        },
+        {
+            "source": "php-core",
+            "target": "mechanical-vs-semantic-validation",
+            "relationship": "demonstrates",
+            "explanation": "The validator proves structure while explicitly disclaiming semantic judgement."
+        },
+        {
+            "source": "guide-webapp",
+            "target": "front-controller-routing",
+            "relationship": "demonstrates",
+            "explanation": "index.php routing by ?view is textbook front-controller routing."
+        }
+    ]
+}

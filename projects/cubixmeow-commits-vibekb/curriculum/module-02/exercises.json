@@ -1,0 +1,41 @@
+[
+    {
+        "id": "ex-02-locate",
+        "type": "locate",
+        "prompt": "Where does the fact \"which commit was analyzed\" live, and where is it enforced/rendered?",
+        "concepts": [
+            "provenance",
+            "durable-knowledge-artifacts"
+        ],
+        "evidence": [
+            "examples/sousmeow/.vibekb/manifest.json",
+            "guide/lib/Provenance.php"
+        ],
+        "expected": "In manifest.json (provenance.source_commit); normalized and rendered by guide/lib/Provenance.php."
+    },
+    {
+        "id": "ex-02-predict",
+        "type": "predict",
+        "prompt": "A record is added with `verification: totally-sure`. What does the model loader do?",
+        "concepts": [
+            "verification-states"
+        ],
+        "evidence": [
+            "guide/lib/Content.php"
+        ],
+        "expected": "It records an error (\"unknown verification\"), because the value is not in the verification vocabulary."
+    },
+    {
+        "id": "ex-02-explain",
+        "type": "explain",
+        "prompt": "Why is it dishonest for the guide to display \"Last meaningful update: today\"?",
+        "concepts": [
+            "freshness-boundaries",
+            "provenance"
+        ],
+        "evidence": [
+            "guide/lib/Provenance.php"
+        ],
+        "expected": "The guide describes a fixed analyzed commit and does not auto-update; such a label implies currency the model never claims."
+    }
+]

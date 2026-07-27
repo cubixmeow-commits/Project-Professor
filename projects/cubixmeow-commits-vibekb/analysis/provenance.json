@@ -1,0 +1,11 @@
+{
+    "source_repository": "https://github.com/cubixmeow-commits/VibeKB",
+    "branch": "main",
+    "commit_analyzed": "9911cc1e9f636a682cf8ef0773588ee9bb834662",
+    "analyzed_at": "2026-07-27",
+    "analyzed_by": "Claude Code \u2014 Project Professor analysis pipeline",
+    "analysis_scope": "Architecture, CLI/PHP delegation boundary, native installer (atomic writes + managed block), the durable .vibekb model, guide rendering, and the validation pipeline were traced from source. The static generator and the full installable template payload are supported-from-source but were not line-traced end to end.",
+    "verification_summary": "Core architecture, delegation, install safety, model loading, and validation are verified from source. Static site generation and some template payload details are supported/inferred.",
+    "updates_automatically": false,
+    "freshness_note": "This learning project describes commit 9911cc1e9f63 analyzed on 2026-07-27. The source repository may have changed since this analysis; re-analyze to reflect later changes."
+}
