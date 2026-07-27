@@ -32,7 +32,7 @@ foreach ($artifacts->modules() as $module) {
 ?>
 
 <?php if ($created): ?>
-    <div class="banner-success">Project created. Its analysis workspace is ready for a coding agent to study the repository.</div>
+    <div class="banner-success">Project queued. It's now in the analysis queue for a coding agent to study the repository.</div>
 <?php endif; ?>
 
 <?= $view->partial('_provenance_banner', compact('artifacts')) ?>

@@ -5,7 +5,6 @@ declare(strict_types=1);
 require dirname(__DIR__) . '/bootstrap.php';
 
 use Professor\AnalysisJobRepository;
-use Professor\ArtifactBuilder;
 use Professor\ArtifactContract;
 use Professor\Config;
 use Professor\Database;
@@ -58,7 +57,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             if ($existing !== null) {
                 redirect($view->url(['project' => $existing['id']]));
             }
-            $artifactPath = (new ArtifactBuilder())->create($metadata);
+            // The hosted app only enqueues: it records the project in SQLite and
+            // never writes into projects/. Seeding the durable workspace is the
+            // agent's job (professor.php add) in a clone that can commit it, so
+            // the deployed git tree is never dirtied by runtime file writes.
+            $slug = ArtifactContract::slug($metadata['owner'], $metadata['repository']);
+            $artifactPath = APP_ROOT . '/projects/' . $slug;
             $id = $projects->create($metadata, $artifactPath);
             $jobs->ensure($id, (string) $metadata['analyzed_commit']);
             redirect($view->url(['project' => $id, 'created' => 1]));
