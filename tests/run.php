@@ -5,6 +5,7 @@ declare(strict_types=1);
 require dirname(__DIR__) . '/bootstrap.php';
 
 use Professor\AnalysisJobRepository;
+use Professor\Api;
 use Professor\ArtifactBuilder;
 use Professor\ArtifactValidator;
 use Professor\Database;
@@ -162,6 +163,19 @@ $syncRepo = new ProjectRepository($syncDb->connection());
 $syncResult = (new ProjectSync($syncRepo, $temp . '/projects'))->run();
 check($syncResult['imported'] >= 1, 'ProjectSync imports committed artifacts into a fresh index');
 check($syncRepo->findBySlug('example-learning-repo') !== null, 'Synced project is discoverable by slug');
+
+// ---- Queue API -------------------------------------------------------------
+$api = new Api($repository, $jobs, $temp . '/projects');
+$queue = $api->queue();
+check($queue['resource'] === 'queue' && $queue['count'] >= 1, 'API queue lists pending projects');
+$slugs = array_column($queue['queue'], 'slug');
+check(in_array('example-learning-repo', $slugs, true), 'API queue includes the seeded needs_analysis project');
+$item = $queue['queue'][array_search('example-learning-repo', $slugs, true)];
+check($item['github_url'] === 'https://github.com/example/learning-repo' && $item['resume_from'] === 'inventory', 'API queue item carries repo URL and resume stage');
+check(isset($item['commands'][0]) && str_contains($item['commands'][0], 'add '), 'API queue item includes ready-to-run commands');
+$brief = $api->brief('example-learning-repo');
+check($brief !== null && $brief['target']['commit'] === str_repeat('a', 40), 'API brief returns the analysis target');
+check($api->brief('does-not-exist') === null, 'API brief returns null for unknown slug');
 
 // ---- Markdown + View smoke -------------------------------------------------
 $html = Markdown::render("# Title\n\nA **bold** and `code` line.\n\n- one\n- two\n");

@@ -22,9 +22,11 @@ declare(strict_types=1);
 require dirname(__DIR__) . '/bootstrap.php';
 
 use Professor\AnalysisJobRepository;
+use Professor\ArtifactBuilder;
 use Professor\ArtifactContract;
 use Professor\ArtifactValidator;
 use Professor\Database;
+use Professor\GitHubRepository;
 use Professor\ProjectArtifacts;
 use Professor\ProjectRepository;
 use Professor\ProjectSync;
@@ -58,6 +60,32 @@ switch ($command) {
         foreach ($rows as $row) {
             line(sprintf('%-40s %-16s %s', $row['slug'], $row['status'], substr((string) $row['analyzed_commit'], 0, 12)));
         }
+        break;
+
+    case 'add':
+        // Create a project workspace from a GitHub URL. This is how a cloud
+        // agent turns a queue item (discovered via the JSON API) into a local
+        // workspace it can fill and commit. Idempotent: an existing project is
+        // reported, not duplicated. $slug here is actually the GitHub URL.
+        $url = $slug;
+        if ($url === null) {
+            fwrite(STDERR, "Usage: php tools/professor.php add <github_url>\n");
+            exit(2);
+        }
+        $metadata = (new GitHubRepository())->fetch($url);
+        $existing = $projects->findByUrl($metadata['github_url']);
+        if ($existing !== null) {
+            $jobs->ensure((int) $existing['id'], (string) $existing['analyzed_commit']);
+            line('Already present: ' . $existing['slug'] . ' (status: ' . $existing['status'] . ')');
+            line('Next: php tools/professor.php analyze ' . $existing['slug']);
+            break;
+        }
+        $artifactPath = (new ArtifactBuilder())->create($metadata);
+        $id = $projects->create($metadata, $artifactPath);
+        $jobs->ensure($id, (string) $metadata['analyzed_commit']);
+        $newSlug = ArtifactContract::slug($metadata['owner'], $metadata['repository']);
+        line('Added: ' . $newSlug . ' at commit ' . substr((string) $metadata['analyzed_commit'], 0, 12));
+        line('Next: php tools/professor.php analyze ' . $newSlug);
         break;
 
     case 'status':
@@ -176,8 +204,9 @@ switch ($command) {
     default:
         line('Project Professor CLI');
         line('  php tools/professor.php list');
-        line('  php tools/professor.php status  <slug>');
-        line('  php tools/professor.php analyze <slug>');
+        line('  php tools/professor.php add      <github_url>');
+        line('  php tools/professor.php status   <slug>');
+        line('  php tools/professor.php analyze  <slug>');
         line('  php tools/professor.php validate [<slug>]');
         line('  php tools/professor.php sync');
         break;
