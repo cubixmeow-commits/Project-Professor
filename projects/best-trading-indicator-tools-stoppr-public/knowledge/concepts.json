@@ -1,0 +1,496 @@
+[
+    {
+        "id": "imperative-startup-routing",
+        "name": "Imperative startup routing",
+        "definition": "Choosing the first screen with procedural code after initialization, instead of a declarative router with redirect rules.",
+        "why_it_matters": "Stoppr's first-screen logic lives in main.dart's _checkOnboardingProgress, not in app_router.dart (which is only a fade transition helper). Learners who look for GoRouter redirects will miss the real gate.",
+        "importance": "foundational",
+        "difficulty": "intermediate",
+        "verification": "verified",
+        "evidence": [
+            "lib/main.dart (_checkOnboardingProgress)",
+            "lib/core/navigation/app_router.dart"
+        ],
+        "related_components": [
+            "app-bootstrap"
+        ],
+        "related_flows": [
+            "cold-start-routing"
+        ],
+        "prerequisites": [],
+        "examples": [
+            "Authenticated+paid+complete → MainScaffold; complete+unpaid → PrePaywallScreen."
+        ]
+    },
+    {
+        "id": "dual-persistence-verification",
+        "name": "Dual persistence verification",
+        "definition": "Confirming an important flag in both server storage and local storage, with a defined precedence when they disagree.",
+        "why_it_matters": "Onboarding completion is checked in Firestore first, then SharedPreferences. That survives reinstalls when the server flag exists, while still allowing local resume offline.",
+        "importance": "foundational",
+        "difficulty": "intermediate",
+        "verification": "verified",
+        "evidence": [
+            "lib/main.dart (_checkOnboardingProgress)",
+            "lib/features/onboarding/data/services/onboarding_progress_service.dart"
+        ],
+        "related_components": [
+            "onboarding-progress",
+            "app-bootstrap"
+        ],
+        "related_flows": [
+            "cold-start-routing"
+        ],
+        "prerequisites": [],
+        "examples": [
+            "users/{uid}.onboardingCompleted vs SharedPreferences onboarding_completed"
+        ]
+    },
+    {
+        "id": "subscription-as-access-control",
+        "name": "Subscription as access control",
+        "definition": "Using the payment provider's live entitlement state — not an app database field — as the authority for whether a user may enter paid surfaces.",
+        "why_it_matters": "SubscriptionService.isPaidSubscriber explicitly ignores Firebase for granting access and trusts Superwall/RevenueCat (with deliberate debug/TestFlight/email bypasses).",
+        "importance": "foundational",
+        "difficulty": "intermediate",
+        "verification": "verified",
+        "evidence": [
+            "lib/core/subscription/subscription_service.dart (isPaidSubscriber)",
+            "lib/features/onboarding/data/services/onboarding_progress_service.dart (markOnboardingComplete)"
+        ],
+        "related_components": [
+            "subscription-gating",
+            "onboarding-progress"
+        ],
+        "related_flows": [
+            "cold-start-routing",
+            "purchase-to-main",
+            "auth-during-onboarding"
+        ],
+        "prerequisites": [],
+        "examples": [
+            "markOnboardingComplete returns early for unpaid users."
+        ]
+    },
+    {
+        "id": "onboarding-first-monetization",
+        "name": "Onboarding-first monetization",
+        "definition": "Delaying paywalls until after a substantial educational/personalization funnel so users encounter pricing after perceived value.",
+        "why_it_matters": "Stoppr's funnel invests many screens before PrePaywallScreen; cold start still sends complete-but-unpaid users back to the paywall.",
+        "importance": "foundational",
+        "difficulty": "beginner",
+        "verification": "verified",
+        "evidence": [
+            "lib/features/onboarding/presentation/screens/onboarding_card_2.dart",
+            "lib/features/onboarding/presentation/screens/pre_paywall.dart",
+            "lib/main.dart"
+        ],
+        "related_components": [
+            "onboarding-funnel",
+            "subscription-gating"
+        ],
+        "related_flows": [
+            "onboarding-to-paywall"
+        ],
+        "prerequisites": [
+            "imperative-startup-routing"
+        ],
+        "examples": [
+            "OnboardingCard2 → PrePaywallScreen → Superwall.registerPlacement"
+        ]
+    },
+    {
+        "id": "progress-resume",
+        "name": "Progress resume cursor",
+        "definition": "Persisting an enum/step pointer so a multi-step flow can restart at the last unfinished step after process death.",
+        "why_it_matters": "OnboardingProgressService's onboarding_current_screen lets _getTargetScreenFromProgress rebuild the correct widget mid-funnel.",
+        "importance": "important",
+        "difficulty": "beginner",
+        "verification": "verified",
+        "evidence": [
+            "lib/features/onboarding/data/services/onboarding_progress_service.dart",
+            "lib/main.dart (_getTargetScreenFromProgress)"
+        ],
+        "related_components": [
+            "onboarding-progress"
+        ],
+        "related_flows": [
+            "onboarding-to-paywall",
+            "cold-start-routing"
+        ],
+        "prerequisites": [],
+        "examples": [
+            "SharedPreferences key onboarding_current_screen"
+        ]
+    },
+    {
+        "id": "paywall-placement",
+        "name": "Remote paywall placement",
+        "definition": "Triggering a named placement in a paywall SDK so campaign creative and products can be changed remotely without shipping a new binary.",
+        "why_it_matters": "PrePaywallScreen calls Superwall.shared.registerPlacement; in this public tree placement IDs look scrubbed, which itself teaches that campaign names are environment-specific.",
+        "importance": "important",
+        "difficulty": "intermediate",
+        "verification": "supported",
+        "evidence": [
+            "lib/features/onboarding/presentation/screens/pre_paywall.dart"
+        ],
+        "related_components": [
+            "subscription-gating"
+        ],
+        "related_flows": [
+            "onboarding-to-paywall"
+        ],
+        "prerequisites": [
+            "onboarding-first-monetization"
+        ],
+        "examples": [
+            "Superwall.shared.registerPlacement(...)"
+        ]
+    },
+    {
+        "id": "purchase-controller-bridge",
+        "name": "Purchase controller bridge",
+        "definition": "An adapter that lets one paywall SDK display UI while another system of record fulfills and validates the store transaction.",
+        "why_it_matters": "SuperwallPurchaseController extends Superwall's PurchaseController and fulfills via RevenueCat, keeping paywall UX and receipt truth separated.",
+        "importance": "important",
+        "difficulty": "advanced",
+        "verification": "verified",
+        "evidence": [
+            "lib/core/superwall/superwall_purchase_controller.dart"
+        ],
+        "related_components": [
+            "subscription-gating"
+        ],
+        "related_flows": [
+            "purchase-to-main"
+        ],
+        "prerequisites": [
+            "subscription-as-access-control"
+        ],
+        "examples": [
+            "purchaseFromAppStore / purchaseFromGooglePlay → Purchases"
+        ]
+    },
+    {
+        "id": "post-purchase-side-effects",
+        "name": "Post-purchase side effects",
+        "definition": "A dedicated handler that runs product-specific app state updates after a successful purchase (profile flags, streak init, navigation).",
+        "why_it_matters": "PostPurchaseHandler centralizes the jump from 'payment succeeded' to 'user is ready for the main app experience'.",
+        "importance": "important",
+        "difficulty": "intermediate",
+        "verification": "verified",
+        "evidence": [
+            "lib/core/subscription/post_purchase_handler.dart"
+        ],
+        "related_components": [
+            "subscription-gating",
+            "streak-system"
+        ],
+        "related_flows": [
+            "purchase-to-main"
+        ],
+        "prerequisites": [
+            "purchase-controller-bridge"
+        ],
+        "examples": [
+            "Update Firestore, init streak, navigate to CongratulationsScreen1"
+        ]
+    },
+    {
+        "id": "bloc-auth-state",
+        "name": "Cubit/Bloc auth state machine",
+        "definition": "Modeling authentication as typed immutable states (often freezed unions) that UI listens to for navigation and rendering.",
+        "why_it_matters": "AuthCubit emits authenticatedPaidUser vs authenticatedFreeUser so onboarding screens can branch without re-querying RevenueCat themselves.",
+        "importance": "foundational",
+        "difficulty": "intermediate",
+        "verification": "verified",
+        "evidence": [
+            "lib/core/auth/cubit/auth_cubit.dart",
+            "lib/core/auth/cubit/auth_state.dart",
+            "lib/features/onboarding/presentation/screens/onboarding_screen3.dart"
+        ],
+        "related_components": [
+            "auth-layer"
+        ],
+        "related_flows": [
+            "auth-during-onboarding"
+        ],
+        "prerequisites": [],
+        "examples": [
+            "BlocListener<AuthCubit, AuthState> on OnboardingScreen3"
+        ]
+    },
+    {
+        "id": "streak-as-elapsed-time",
+        "name": "Streak as elapsed time from a start timestamp",
+        "definition": "Representing a streak by storing a start instant and computing days/hours/minutes as now - start, rather than incrementing a daily counter alone.",
+        "why_it_matters": "StreakService stores streak_start_timestamp and ticks every second; reset means rewriting the start to now.",
+        "importance": "foundational",
+        "difficulty": "beginner",
+        "verification": "verified",
+        "evidence": [
+            "lib/core/streak/streak_service.dart"
+        ],
+        "related_components": [
+            "streak-system"
+        ],
+        "related_flows": [
+            "relapse-resets-streak"
+        ],
+        "prerequisites": [],
+        "examples": [
+            "resetStreakCounter sets prefs streak_start_timestamp to DateTime.now()"
+        ]
+    },
+    {
+        "id": "dual-write-local-and-cloud",
+        "name": "Dual-write local and cloud",
+        "definition": "Updating on-device storage and a backend document for the same logical fact so widgets/offline UI stay fast while accounts sync.",
+        "why_it_matters": "Streak resets and pledges write SharedPreferences and Firestore; HomeWidgets read the local side.",
+        "importance": "important",
+        "difficulty": "intermediate",
+        "verification": "verified",
+        "evidence": [
+            "lib/core/streak/streak_service.dart (resetStreakCounter)",
+            "lib/core/pledges/pledge_service.dart"
+        ],
+        "related_components": [
+            "streak-system",
+            "pledge-system",
+            "android-widgets"
+        ],
+        "related_flows": [
+            "relapse-resets-streak",
+            "pledge-lifecycle"
+        ],
+        "prerequisites": [
+            "streak-as-elapsed-time"
+        ],
+        "examples": [
+            "prefs + UserRepository.updateUserStreakData + HomeWidget update"
+        ]
+    },
+    {
+        "id": "local-only-event-log",
+        "name": "Local-only event log",
+        "definition": "Recording events solely on-device when cross-device sync is intentionally not required (or not yet implemented).",
+        "why_it_matters": "RelapseService writes only SharedPreferences relapses_list — unlike streaks — which surprises anyone who assumes all health events sync.",
+        "importance": "important",
+        "difficulty": "beginner",
+        "verification": "verified",
+        "evidence": [
+            "lib/core/relapse/relapse_service.dart"
+        ],
+        "related_components": [
+            "relapse-tracking"
+        ],
+        "related_flows": [
+            "relapse-resets-streak"
+        ],
+        "prerequisites": [],
+        "examples": [
+            "relapses_list ISO timestamp array"
+        ]
+    },
+    {
+        "id": "in-memory-flow-orchestration",
+        "name": "In-memory flow orchestration",
+        "definition": "Driving a multi-step UX from process memory (static lists/indexes) without persisting the session.",
+        "why_it_matters": "PanicFlowManager shuffles tricks into a static list; killing the app abandons the crisis path by design.",
+        "importance": "important",
+        "difficulty": "intermediate",
+        "verification": "verified",
+        "evidence": [
+            "lib/features/app/services/panic_flow_manager.dart"
+        ],
+        "related_components": [
+            "panic-intervention"
+        ],
+        "related_flows": [
+            "panic-button-flow"
+        ],
+        "prerequisites": [],
+        "examples": [
+            "initializeRandomFlow + getNextScreen static index"
+        ]
+    },
+    {
+        "id": "deep-link-entrypoints",
+        "name": "Deep-link feature entrypoints",
+        "definition": "Using custom URL schemes or app links so OS surfaces (widgets, notifications, attribution) can open a specific in-app destination.",
+        "why_it_matters": "Android widgets emit stoppr://panic|pledge|meditation|home; Flutter routes from a pending prefs flag after bootstrap.",
+        "importance": "important",
+        "difficulty": "intermediate",
+        "verification": "supported",
+        "evidence": [
+            "lib/main.dart",
+            "android/app/src/main/kotlin/com/stoppr/sugar/app/PanicWidgetProvider.kt"
+        ],
+        "related_components": [
+            "android-widgets",
+            "panic-intervention"
+        ],
+        "related_flows": [
+            "widget-deeplink",
+            "panic-button-flow"
+        ],
+        "prerequisites": [
+            "imperative-startup-routing"
+        ],
+        "examples": [
+            "pending_widget_deeplink switch in _checkOnboardingProgress"
+        ]
+    },
+    {
+        "id": "native-flutter-bridge",
+        "name": "Native–Flutter bridge for launch intents",
+        "definition": "Passing launch data from platform code into Flutter via method channels, shared preferences, or plugins because Flutter may not be ready when the OS delivers the intent.",
+        "why_it_matters": "Widget taps can happen on a cold process; MainActivity and pending prefs exist so routing can wait until _checkOnboardingProgress.",
+        "importance": "supporting",
+        "difficulty": "advanced",
+        "verification": "supported",
+        "evidence": [
+            "android/app/src/main/kotlin/com/stoppr/sugar/app/MainActivity.kt",
+            "lib/main.dart"
+        ],
+        "related_components": [
+            "android-widgets",
+            "app-bootstrap"
+        ],
+        "related_flows": [
+            "widget-deeplink"
+        ],
+        "prerequisites": [
+            "deep-link-entrypoints"
+        ],
+        "examples": [
+            "pending_widget_deeplink SharedPreferences key"
+        ]
+    },
+    {
+        "id": "pending-checkin-pattern",
+        "name": "Pending check-in pattern",
+        "definition": "Separating starting a timed commitment from recording its outcome, using a pending flag/overlay when the window ends.",
+        "why_it_matters": "Pledges become pending_pledge_check_in after end time; Home surfaces PledgeCheckInWidget before stats update.",
+        "importance": "supporting",
+        "difficulty": "intermediate",
+        "verification": "verified",
+        "evidence": [
+            "lib/core/pledges/pledge_service.dart",
+            "lib/features/app/presentation/widgets/pledge_check_in_widget.dart"
+        ],
+        "related_components": [
+            "pledge-system"
+        ],
+        "related_flows": [
+            "pledge-lifecycle"
+        ],
+        "prerequisites": [
+            "dual-write-local-and-cloud"
+        ],
+        "examples": [
+            "hasPendingCheckIn → savePledgeCheckIn"
+        ]
+    },
+    {
+        "id": "external-ai-integration",
+        "name": "External AI integration for domain input",
+        "definition": "Calling a hosted model API to transform messy user input (photos, voice) into structured domain objects before persistence.",
+        "why_it_matters": "Food scanning uses Groq vision to produce NutritionData that NutritionRepository can store like any other log.",
+        "importance": "supporting",
+        "difficulty": "intermediate",
+        "verification": "supported",
+        "evidence": [
+            "lib/features/nutrition/presentation/screens/food_scanner_screen.dart",
+            "lib/core/config/env_config.dart"
+        ],
+        "related_components": [
+            "nutrition-tracking",
+            "env-config"
+        ],
+        "related_flows": [
+            "food-scan-log"
+        ],
+        "prerequisites": [],
+        "examples": [
+            "_analyzeFood → FoodLog"
+        ]
+    },
+    {
+        "id": "user-subcollection-persistence",
+        "name": "User-scoped Firestore subcollections",
+        "definition": "Storing per-user domain documents under users/{uid}/... and protecting them with auth.uid rules.",
+        "why_it_matters": "Nutrition logs, pledges, favorites, and onboarding answers follow this pattern; firestore.rules make the contract visible even without the Functions repo.",
+        "importance": "important",
+        "difficulty": "beginner",
+        "verification": "supported",
+        "evidence": [
+            "firestore.rules",
+            "lib/features/nutrition/data/repositories/nutrition_repository.dart",
+            "lib/core/pledges/pledge_service.dart"
+        ],
+        "related_components": [
+            "firebase-rules",
+            "nutrition-tracking",
+            "pledge-system"
+        ],
+        "related_flows": [
+            "food-scan-log",
+            "pledge-lifecycle"
+        ],
+        "prerequisites": [],
+        "examples": [
+            "users/{uid}/food_logs",
+            "users/{uid}/pledges"
+        ]
+    },
+    {
+        "id": "feature-module-layout",
+        "name": "Feature-first Flutter module layout",
+        "definition": "Organizing code by product feature (onboarding, nutrition, community) with data/presentation(/domain) folders, plus a shared core/ for cross-cutting services.",
+        "why_it_matters": "Stoppr's lib/features/* vs lib/core/* split is how a large Flutter app stays navigable; Home still reaches across features as a hub.",
+        "importance": "foundational",
+        "difficulty": "beginner",
+        "verification": "verified",
+        "evidence": [
+            "lib/features/",
+            "lib/core/",
+            "pubspec.yaml"
+        ],
+        "related_components": [
+            "main-shell",
+            "onboarding-funnel"
+        ],
+        "related_flows": [
+            "cold-start-routing"
+        ],
+        "prerequisites": [],
+        "examples": [
+            "lib/features/panic vs lib/core/streak"
+        ]
+    },
+    {
+        "id": "env-secret-boundary",
+        "name": "Environment secret boundary",
+        "definition": "Loading API keys from env files / build config instead of hardcoding them, and keeping real values out of public source.",
+        "why_it_matters": "EnvConfig + dotenv.load('.env') centralize keys; this public repo's .env.local uses placeholders — learners must never commit real secrets.",
+        "importance": "important",
+        "difficulty": "beginner",
+        "verification": "verified",
+        "evidence": [
+            "lib/core/config/env_config.dart",
+            "lib/main.dart",
+            "lib/firebase_options.dart"
+        ],
+        "related_components": [
+            "env-config"
+        ],
+        "related_flows": [
+            "cold-start-routing"
+        ],
+        "prerequisites": [],
+        "examples": [
+            "RevenueCat/Superwall/OpenAI keys via EnvConfig getters"
+        ]
+    }
+]

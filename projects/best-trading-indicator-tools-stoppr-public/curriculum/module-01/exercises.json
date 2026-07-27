@@ -1,0 +1,41 @@
+[
+    {
+        "id": "m01-e01",
+        "type": "locate",
+        "prompt": "Find the function that decides the first screen after launch. What file is it in, and what two onboarding sources does it read for an authenticated user?",
+        "concepts": [
+            "imperative-startup-routing",
+            "dual-persistence-verification"
+        ],
+        "evidence": [
+            "lib/main.dart (_checkOnboardingProgress)"
+        ],
+        "expected": "lib/main.dart → _checkOnboardingProgress; Firestore users/{uid}.onboardingCompleted first, then SharedPreferences onboarding_completed."
+    },
+    {
+        "id": "m01-e02",
+        "type": "explain",
+        "prompt": "A classmate opens lib/core/navigation/app_router.dart looking for auth redirects. What will they actually find, and where should they look instead?",
+        "concepts": [
+            "imperative-startup-routing"
+        ],
+        "evidence": [
+            "lib/core/navigation/app_router.dart",
+            "lib/main.dart"
+        ],
+        "expected": "AppRouter only provides a fade PageRouteBuilder. First-screen/auth gating is imperative in main.dart (_checkOnboardingProgress) plus BlocListeners on screens."
+    },
+    {
+        "id": "m01-e03",
+        "type": "trace",
+        "prompt": "List five SDK/services initialized in main() before runApp, in rough order, with evidence from the file.",
+        "concepts": [
+            "env-secret-boundary",
+            "feature-module-layout"
+        ],
+        "evidence": [
+            "lib/main.dart (main)"
+        ],
+        "expected": "dotenv → RevenueCat Purchases.configure → OpenAI key → cameras → Firebase/Crashlytics → notifications → Crisp/QuickActions → AuthService → Mixpanel → AppsFlyer (Android Superwall) — exact set may vary slightly but must be grounded in main()."
+    }
+]

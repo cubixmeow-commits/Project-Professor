@@ -1,0 +1,142 @@
+{
+    "title": "Understanding Stoppr",
+    "summary": "The shortest honest path from 'what is this Flutter app?' to a working mental model of Stoppr: onboarding-first monetization, Superwall/RevenueCat access control, and the Home hub behaviors (streak, relapse, panic, pledges) that define the product.",
+    "learner_profile": {
+        "assumed_known": [
+            "basic programming",
+            "reading a mobile/Flutter codebase at a high level",
+            "what Firebase Auth/Firestore roughly are"
+        ],
+        "goal": "Genuinely understand how Stoppr boots, gates access, and runs its core craving-recovery loops."
+    },
+    "modules": [
+        {
+            "id": "module-01",
+            "order": 1,
+            "title": "Meet Stoppr",
+            "summary": "What the software is, how the repo is shaped, and how cold start chooses a first screen.",
+            "concepts": [
+                "feature-module-layout",
+                "imperative-startup-routing",
+                "dual-persistence-verification",
+                "env-secret-boundary"
+            ],
+            "lessons": [
+                {
+                    "id": "m01-l01",
+                    "title": "What Stoppr actually is",
+                    "file": "module-01/lesson-01.md",
+                    "summary": "A sugar-recovery Flutter client with feature modules, Firebase, and subscription SDKs — and what this public tree does and does not contain.",
+                    "concepts": [
+                        "feature-module-layout",
+                        "env-secret-boundary"
+                    ]
+                },
+                {
+                    "id": "m01-l02",
+                    "title": "Follow a cold start through main.dart",
+                    "file": "module-01/lesson-02.md",
+                    "summary": "SDK init, dual onboarding checks, paid checks, and the first-screen decision tree.",
+                    "concepts": [
+                        "imperative-startup-routing",
+                        "dual-persistence-verification",
+                        "subscription-as-access-control"
+                    ]
+                }
+            ],
+            "exercises": "module-01/exercises.json"
+        },
+        {
+            "id": "module-02",
+            "order": 2,
+            "title": "Onboarding, paywalls, and access",
+            "summary": "How the funnel delays monetization, how Superwall/RevenueCat gate the main app, and how purchases land in MainScaffold.",
+            "concepts": [
+                "onboarding-first-monetization",
+                "progress-resume",
+                "subscription-as-access-control",
+                "paywall-placement",
+                "purchase-controller-bridge",
+                "post-purchase-side-effects",
+                "bloc-auth-state"
+            ],
+            "lessons": [
+                {
+                    "id": "m02-l01",
+                    "title": "Onboarding-first, then the paywall",
+                    "file": "module-02/lesson-01.md",
+                    "summary": "Progress cursors, PrePaywallScreen placements, and markOnboardingComplete's paid gate.",
+                    "concepts": [
+                        "onboarding-first-monetization",
+                        "progress-resume",
+                        "paywall-placement",
+                        "subscription-as-access-control"
+                    ]
+                },
+                {
+                    "id": "m02-l02",
+                    "title": "Purchase bridge into the main shell",
+                    "file": "module-02/lesson-02.md",
+                    "summary": "SuperwallPurchaseController, PostPurchaseHandler, AuthCubit paid/free states, and MainScaffold.",
+                    "concepts": [
+                        "purchase-controller-bridge",
+                        "post-purchase-side-effects",
+                        "bloc-auth-state"
+                    ]
+                }
+            ],
+            "exercises": "module-02/exercises.json"
+        },
+        {
+            "id": "module-03",
+            "order": 3,
+            "title": "Streaks, relapses, and pledges",
+            "summary": "The Home hub's core recovery loops: elapsed-time streaks, local relapse logs, and pending pledge check-ins.",
+            "concepts": [
+                "streak-as-elapsed-time",
+                "dual-write-local-and-cloud",
+                "local-only-event-log",
+                "pending-checkin-pattern"
+            ],
+            "lessons": [
+                {
+                    "id": "m03-l01",
+                    "title": "The streak clock and what resets it",
+                    "file": "module-03/lesson-01.md",
+                    "summary": "streak_start_timestamp, dual-write reset, and the local-only relapse log.",
+                    "concepts": [
+                        "streak-as-elapsed-time",
+                        "dual-write-local-and-cloud",
+                        "local-only-event-log"
+                    ]
+                }
+            ],
+            "exercises": "module-03/exercises.json"
+        },
+        {
+            "id": "module-04",
+            "order": 4,
+            "title": "Panic flow and widget entrypoints",
+            "summary": "In-memory craving intervention and how Android widgets deep-link into Flutter features.",
+            "concepts": [
+                "in-memory-flow-orchestration",
+                "deep-link-entrypoints",
+                "native-flutter-bridge"
+            ],
+            "lessons": [
+                {
+                    "id": "m04-l01",
+                    "title": "Panic sessions and stoppr:// entrypoints",
+                    "file": "module-04/lesson-01.md",
+                    "summary": "PanicFlowManager randomization and widget deep-link routing — including an honest gap for accountability.",
+                    "concepts": [
+                        "in-memory-flow-orchestration",
+                        "deep-link-entrypoints",
+                        "native-flutter-bridge"
+                    ]
+                }
+            ],
+            "exercises": "module-04/exercises.json"
+        }
+    ]
+}

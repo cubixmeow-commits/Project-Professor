@@ -1,0 +1,41 @@
+[
+    {
+        "id": "m04-e01",
+        "type": "locate",
+        "prompt": "Where is the list of panic tricks shuffled, and which trick is forced to be last?",
+        "concepts": [
+            "in-memory-flow-orchestration"
+        ],
+        "evidence": [
+            "lib/features/app/services/panic_flow_manager.dart"
+        ],
+        "expected": "PanicFlowManager.initializeRandomFlow; PanicTrick.sugaryTreat is appended last after shuffle."
+    },
+    {
+        "id": "m04-e02",
+        "type": "diagnose",
+        "prompt": "Android ships an AccountabilityWidgetProvider that emits stoppr://accountability. What happens on the Flutter side based on the pending_widget_deeplink switch in main.dart?",
+        "concepts": [
+            "deep-link-entrypoints"
+        ],
+        "evidence": [
+            "lib/main.dart",
+            "android/app/src/main/kotlin/com/stoppr/sugar/app/AccountabilityWidgetProvider.kt"
+        ],
+        "expected": "No accountability case was found in the Flutter switch — the deep link likely falls through to default/home behavior; this is an honest wiring gap in the inspected commit."
+    },
+    {
+        "id": "m04-e03",
+        "type": "explain",
+        "prompt": "Why does the app store pending_widget_deeplink instead of navigating immediately when a widget is tapped on a cold start?",
+        "concepts": [
+            "native-flutter-bridge",
+            "imperative-startup-routing"
+        ],
+        "evidence": [
+            "lib/main.dart",
+            "android/app/src/main/kotlin/com/stoppr/sugar/app/MainActivity.kt"
+        ],
+        "expected": "Flutter/SDK init and onboarding/subscription routing must finish first; the pending flag queues the intent across that gap."
+    }
+]

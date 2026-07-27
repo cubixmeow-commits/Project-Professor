@@ -1,0 +1,616 @@
+[
+    {
+        "id": "cold-start-routing",
+        "name": "Cold start → first screen",
+        "summary": "main() initializes SDKs, then _checkOnboardingProgress chooses OnboardingPage, resume screen, PrePaywallScreen, CongratulationsScreen1, or MainScaffold from dual onboarding flags + Superwall/RevenueCat paid status.",
+        "importance": "foundational",
+        "verification": "verified",
+        "concepts": [
+            "imperative-startup-routing",
+            "dual-persistence-verification",
+            "subscription-as-access-control"
+        ],
+        "nodes": [
+            {
+                "id": "init-sdks",
+                "title": "Initialize SDKs in main()",
+                "detail": "dotenv, early Purchases.configure, OpenAI key, cameras, Firebase+Crashlytics, notifications, Crisp, QuickActions, AuthService, Mixpanel, AppsFlyer; Android may configure Superwall early.",
+                "evidence": [
+                    "lib/main.dart (main)"
+                ]
+            },
+            {
+                "id": "post-runapp",
+                "title": "_initializeAppLogic after runApp",
+                "detail": "configureSuperwall, deep-link listeners, then await _checkOnboardingProgress to set _startScreen.",
+                "evidence": [
+                    "lib/main.dart (_initializeAppLogic)"
+                ]
+            },
+            {
+                "id": "dual-onboarding",
+                "title": "Dual-check onboardingCompleted",
+                "detail": "For an authenticated user, read Firestore users/{uid}.onboardingCompleted first; fall back to SharedPreferences onboarding_completed.",
+                "evidence": [
+                    "lib/main.dart (_checkOnboardingProgress)"
+                ]
+            },
+            {
+                "id": "paid-check",
+                "title": "Ask SubscriptionService.isPaidSubscriber",
+                "detail": "Access uses Superwall active status OR RevenueCat entitlements; debug/TestFlight/special emails short-circuit to paid.",
+                "evidence": [
+                    "lib/core/subscription/subscription_service.dart (isPaidSubscriber)"
+                ]
+            },
+            {
+                "id": "choose-screen",
+                "title": "Choose target screen",
+                "detail": "Paid+complete→MainScaffold (or first-subscribe congrats); complete+unpaid/expired trial→PrePaywallScreen; incomplete+unpaid→resume via _getTargetScreenFromProgress; no user→OnboardingPage.",
+                "evidence": [
+                    "lib/main.dart (_checkOnboardingProgress)",
+                    "lib/main.dart (_getTargetScreenFromProgress)"
+                ]
+            },
+            {
+                "id": "welcome-wrap",
+                "title": "Usually wrap in WelcomeVideoScreen",
+                "detail": "Unless a widget deep link forces a direct target, the chosen screen is presented after/through WelcomeVideoScreen.",
+                "evidence": [
+                    "lib/main.dart (_checkOnboardingProgress)"
+                ]
+            }
+        ],
+        "edges": [
+            {
+                "from": "init-sdks",
+                "to": "post-runapp",
+                "relationship": "then",
+                "explanation": "Heavy SDK work finishes before the widget tree starts deciding navigation."
+            },
+            {
+                "from": "post-runapp",
+                "to": "dual-onboarding",
+                "relationship": "reads",
+                "explanation": "Routing begins by asking whether onboarding finished, using server then local storage."
+            },
+            {
+                "from": "dual-onboarding",
+                "to": "paid-check",
+                "relationship": "then-gates",
+                "explanation": "Completion alone is not enough — access still depends on live payment status."
+            },
+            {
+                "from": "paid-check",
+                "to": "choose-screen",
+                "relationship": "decides",
+                "explanation": "The boolean paid/expired/incomplete combination maps onto one concrete first widget."
+            },
+            {
+                "from": "choose-screen",
+                "to": "welcome-wrap",
+                "relationship": "presents",
+                "explanation": "The chosen destination is usually framed by the welcome video unless a widget launch overrides it."
+            }
+        ]
+    },
+    {
+        "id": "onboarding-to-paywall",
+        "name": "Onboarding funnel → paywall",
+        "summary": "Users move through educational/questionnaire screens with progress saved locally; near the end OnboardingCard2 opens PrePaywallScreen which registers a Superwall placement.",
+        "importance": "foundational",
+        "verification": "verified",
+        "concepts": [
+            "onboarding-first-monetization",
+            "progress-resume",
+            "paywall-placement"
+        ],
+        "nodes": [
+            {
+                "id": "start-onboarding",
+                "title": "Enter OnboardingPage / educational screens",
+                "detail": "Unauthenticated cold starts land on OnboardingPage; progress enum is stored under onboarding_current_screen.",
+                "evidence": [
+                    "lib/features/onboarding/presentation/screens/onboarding_page.dart",
+                    "lib/features/onboarding/data/services/onboarding_progress_service.dart"
+                ]
+            },
+            {
+                "id": "save-progress",
+                "title": "Persist current OnboardingScreen",
+                "detail": "OnboardingProgressService writes SharedPreferences and can mirror lastOnboardingScreen to Firestore for authenticated users.",
+                "evidence": [
+                    "lib/features/onboarding/data/services/onboarding_progress_service.dart"
+                ]
+            },
+            {
+                "id": "questionnaire",
+                "title": "Questionnaire and profile answers",
+                "detail": "QuestionnaireRepository / profile screens write users/{uid}/onboarding/* documents.",
+                "evidence": [
+                    "lib/features/onboarding/data/repositories/questionnaire_repository.dart"
+                ]
+            },
+            {
+                "id": "card2",
+                "title": "OnboardingCard2 navigates to PrePaywallScreen",
+                "detail": "After value demonstration, the funnel pushes the pre-paywall screen.",
+                "evidence": [
+                    "lib/features/onboarding/presentation/screens/onboarding_card_2.dart"
+                ]
+            },
+            {
+                "id": "register-placement",
+                "title": "Superwall.registerPlacement",
+                "detail": "PrePaywallScreen registers Superwall placements (placement ID strings appear scrubbed/placeholder in this public tree).",
+                "evidence": [
+                    "lib/features/onboarding/presentation/screens/pre_paywall.dart"
+                ]
+            }
+        ],
+        "edges": [
+            {
+                "from": "start-onboarding",
+                "to": "save-progress",
+                "relationship": "checkpoints",
+                "explanation": "Every meaningful step is resumable so a killed app can return to the last screen."
+            },
+            {
+                "from": "save-progress",
+                "to": "questionnaire",
+                "relationship": "collects",
+                "explanation": "Answers are stored separately from the screen cursor so personalization data survives navigation."
+            },
+            {
+                "from": "questionnaire",
+                "to": "card2",
+                "relationship": "then",
+                "explanation": "Only after the value story and answers does the funnel ask for money."
+            },
+            {
+                "from": "card2",
+                "to": "register-placement",
+                "relationship": "triggers",
+                "explanation": "The pre-paywall UI is the bridge into Superwall's remote paywall campaigns."
+            }
+        ]
+    },
+    {
+        "id": "purchase-to-main",
+        "name": "Purchase → congratulations → main app",
+        "summary": "SuperwallPurchaseController completes a store purchase via RevenueCat; post-purchase handling updates Firestore/streak and navigates to congratulations; later cold starts send paid users to MainScaffold.",
+        "importance": "foundational",
+        "verification": "verified",
+        "concepts": [
+            "subscription-as-access-control",
+            "purchase-controller-bridge",
+            "post-purchase-side-effects"
+        ],
+        "nodes": [
+            {
+                "id": "paywall-purchase",
+                "title": "User purchases through Superwall",
+                "detail": "SuperwallPurchaseController.purchaseFromAppStore / purchaseFromGooglePlay delegates fulfillment to RevenueCat.",
+                "evidence": [
+                    "lib/core/superwall/superwall_purchase_controller.dart"
+                ]
+            },
+            {
+                "id": "post-purchase",
+                "title": "PostPurchaseHandler runs",
+                "detail": "Resolves product, updates user document, initializes streak, navigates toward CongratulationsScreen1.",
+                "evidence": [
+                    "lib/core/subscription/post_purchase_handler.dart"
+                ]
+            },
+            {
+                "id": "first-time-flag",
+                "title": "first_time_subscribed flag",
+                "detail": "main.dart Superwall delegate / purchase path can set SharedPreferences first_time_subscribed so the next open shows congratulations.",
+                "evidence": [
+                    "lib/main.dart (handleSuperwallEvent / _checkOnboardingProgress)"
+                ]
+            },
+            {
+                "id": "enter-main",
+                "title": "Enter MainScaffold",
+                "detail": "Paid users with onboarding complete land on the tabbed main shell.",
+                "evidence": [
+                    "lib/features/app/presentation/screens/main_scaffold.dart",
+                    "lib/main.dart"
+                ]
+            }
+        ],
+        "edges": [
+            {
+                "from": "paywall-purchase",
+                "to": "post-purchase",
+                "relationship": "then",
+                "explanation": "Store purchase success is not the end — the app must sync its own user state."
+            },
+            {
+                "from": "post-purchase",
+                "to": "first-time-flag",
+                "relationship": "marks",
+                "explanation": "A local flag distinguishes first post-subscribe open from ordinary returns."
+            },
+            {
+                "from": "first-time-flag",
+                "to": "enter-main",
+                "relationship": "then-enters",
+                "explanation": "After congratulations (or on subsequent opens), the paid shell becomes the home."
+            }
+        ]
+    },
+    {
+        "id": "auth-during-onboarding",
+        "name": "Sign-in during onboarding (paid vs free)",
+        "summary": "Onboarding auth screens call AuthCubit; after Firebase sign-in the cubit classifies RevenueCat paid/free and BlocListeners branch to MainScaffold or continue the funnel.",
+        "importance": "important",
+        "verification": "verified",
+        "concepts": [
+            "bloc-auth-state",
+            "subscription-as-access-control"
+        ],
+        "nodes": [
+            {
+                "id": "tap-signin",
+                "title": "User taps Google/Apple/email sign-in",
+                "detail": "OnboardingScreen3 (and related screens) invoke AuthCubit sign-in methods.",
+                "evidence": [
+                    "lib/features/onboarding/presentation/screens/onboarding_screen3.dart",
+                    "lib/core/auth/cubit/auth_cubit.dart"
+                ]
+            },
+            {
+                "id": "firebase-auth",
+                "title": "AuthService completes Firebase Auth",
+                "detail": "AuthService performs provider sign-in and emits AppUser on authStateChanges.",
+                "evidence": [
+                    "lib/core/auth/auth_service.dart"
+                ]
+            },
+            {
+                "id": "classify-sub",
+                "title": "AuthCubit checks RevenueCat",
+                "detail": "Cubit emits authenticatedPaidUser or authenticatedFreeUser (special emails force paid).",
+                "evidence": [
+                    "lib/core/auth/cubit/auth_cubit.dart"
+                ]
+            },
+            {
+                "id": "listener-branch",
+                "title": "BlocListener navigates",
+                "detail": "Paid → pushAndRemoveUntil MainScaffold; free → continue onboarding screens.",
+                "evidence": [
+                    "lib/features/onboarding/presentation/screens/onboarding_screen3.dart"
+                ]
+            }
+        ],
+        "edges": [
+            {
+                "from": "tap-signin",
+                "to": "firebase-auth",
+                "relationship": "invokes",
+                "explanation": "UI never talks to Firebase Auth directly — it goes through AuthCubit/AuthService."
+            },
+            {
+                "from": "firebase-auth",
+                "to": "classify-sub",
+                "relationship": "then-classifies",
+                "explanation": "Identity alone is insufficient; subscription status becomes part of auth state."
+            },
+            {
+                "from": "classify-sub",
+                "to": "listener-branch",
+                "relationship": "navigates",
+                "explanation": "Screens react to state, keeping navigation decisions near the UI that owns the funnel step."
+            }
+        ]
+    },
+    {
+        "id": "relapse-resets-streak",
+        "name": "Daily check-in relapse resets streak",
+        "summary": "Home daily check-in logs a local relapse timestamp then calls StreakService.resetStreakCounter, which rewrites the start timestamp locally, in Firestore, and on the HomeWidget.",
+        "importance": "important",
+        "verification": "verified",
+        "concepts": [
+            "dual-write-local-and-cloud",
+            "local-only-event-log",
+            "streak-as-elapsed-time"
+        ],
+        "nodes": [
+            {
+                "id": "checkin-ui",
+                "title": "DailyCheckInWidget reports relapse",
+                "detail": "HomeScreen handles the relapsed choice from the daily check-in overlay.",
+                "evidence": [
+                    "lib/features/app/presentation/screens/home_screen.dart",
+                    "lib/features/app/presentation/widgets/daily_check_in_widget.dart"
+                ]
+            },
+            {
+                "id": "log-relapse",
+                "title": "RelapseService.logRelapse",
+                "detail": "Appends an ISO timestamp to SharedPreferences relapses_list — no Firestore write in this service.",
+                "evidence": [
+                    "lib/core/relapse/relapse_service.dart"
+                ]
+            },
+            {
+                "id": "reset-streak",
+                "title": "StreakService.resetStreakCounter",
+                "detail": "Sets streak_start_timestamp to now, emits zeroed StreakData, updates Firestore via UserRepository, refreshes HomeWidget prefs.",
+                "evidence": [
+                    "lib/core/streak/streak_service.dart (resetStreakCounter)"
+                ]
+            },
+            {
+                "id": "ui-side-effects",
+                "title": "Home clears related local flags",
+                "detail": "Home also resets rosace / tree planting related local state after a relapse.",
+                "evidence": [
+                    "lib/features/app/presentation/screens/home_screen.dart"
+                ]
+            }
+        ],
+        "edges": [
+            {
+                "from": "checkin-ui",
+                "to": "log-relapse",
+                "relationship": "records",
+                "explanation": "The relapse event log is separate from the streak clock so charts can use history without changing the timer."
+            },
+            {
+                "from": "log-relapse",
+                "to": "reset-streak",
+                "relationship": "then-resets",
+                "explanation": "Logging history does not itself change the streak — resetStreakCounter is the explicit clock rewrite."
+            },
+            {
+                "from": "reset-streak",
+                "to": "ui-side-effects",
+                "relationship": "then-updates-ui",
+                "explanation": "Local motivational UI state is cleared so the home screen matches the new zero streak."
+            }
+        ]
+    },
+    {
+        "id": "panic-button-flow",
+        "name": "Panic button craving intervention",
+        "summary": "From Home or a widget deep link, the user enters WhatHappeningScreen, then a randomized multi-trick PanicFlowManager sequence that lives entirely in memory.",
+        "importance": "important",
+        "verification": "verified",
+        "concepts": [
+            "in-memory-flow-orchestration",
+            "deep-link-entrypoints"
+        ],
+        "nodes": [
+            {
+                "id": "panic-entry",
+                "title": "Panic entry from Home or widget",
+                "detail": "Home sticky panic button or stoppr://panic pending_widget_deeplink opens WhatHappeningScreen.",
+                "evidence": [
+                    "lib/features/app/presentation/screens/home_screen.dart",
+                    "lib/main.dart"
+                ]
+            },
+            {
+                "id": "what-happening",
+                "title": "WhatHappeningScreen",
+                "detail": "First crisis screen; CTA continues into PanicTricksIntroScreen.",
+                "evidence": [
+                    "lib/features/app/presentation/screens/panic_button/what_happening_screen.dart"
+                ]
+            },
+            {
+                "id": "init-random",
+                "title": "PanicFlowManager.initializeRandomFlow",
+                "detail": "Shuffles 17+ coping tricks and appends sugaryTreat as the final item; stores list in static memory.",
+                "evidence": [
+                    "lib/features/app/services/panic_flow_manager.dart"
+                ]
+            },
+            {
+                "id": "trick-loop",
+                "title": "Trick → FeelingNow → connector loop",
+                "detail": "getNextScreen advances index and inserts FeelingNow/connector screens between tricks until exhaustion, then CongratulationsScreen.",
+                "evidence": [
+                    "lib/features/app/services/panic_flow_manager.dart (getNextScreen)"
+                ]
+            }
+        ],
+        "edges": [
+            {
+                "from": "panic-entry",
+                "to": "what-happening",
+                "relationship": "opens",
+                "explanation": "Both UI and widget deep links converge on the same first crisis screen."
+            },
+            {
+                "from": "what-happening",
+                "to": "init-random",
+                "relationship": "starts",
+                "explanation": "The intro hands control to a manager that builds a fresh randomized path each session."
+            },
+            {
+                "from": "init-random",
+                "to": "trick-loop",
+                "relationship": "orchestrates",
+                "explanation": "Because state is static/in-memory, the intervention is a session UX — not a persisted crisis document."
+            }
+        ]
+    },
+    {
+        "id": "pledge-lifecycle",
+        "name": "Pledge start → pending check-in → save",
+        "summary": "PledgeService starts a timed pledge (local + Firestore), Home detects pending check-in after end time, and savePledgeCheckIn writes outcomes and clears local active state.",
+        "importance": "important",
+        "verification": "verified",
+        "concepts": [
+            "dual-write-local-and-cloud",
+            "pending-checkin-pattern"
+        ],
+        "nodes": [
+            {
+                "id": "start-pledge",
+                "title": "PledgeScreen starts a pledge",
+                "detail": "PledgeService.startPledge writes local timestamps and users/{uid}/pledges/{id}.",
+                "evidence": [
+                    "lib/core/pledges/pledge_service.dart",
+                    "lib/features/app/presentation/screens/pledge_screen.dart"
+                ]
+            },
+            {
+                "id": "pending",
+                "title": "hasPendingCheckIn becomes true",
+                "detail": "After end time, service marks pending_pledge_check_in (and may mark Firestore finished).",
+                "evidence": [
+                    "lib/core/pledges/pledge_service.dart"
+                ]
+            },
+            {
+                "id": "overlay",
+                "title": "Home shows PledgeCheckInWidget",
+                "detail": "home_screen._checkPendingPledgeCheckIn presents the overlay.",
+                "evidence": [
+                    "lib/features/app/presentation/screens/home_screen.dart",
+                    "lib/features/app/presentation/widgets/pledge_check_in_widget.dart"
+                ]
+            },
+            {
+                "id": "save-checkin",
+                "title": "savePledgeCheckIn",
+                "detail": "Writes feeling/notes, updates Firestore pledge + user aggregates, clears local active timestamps.",
+                "evidence": [
+                    "lib/core/pledges/pledge_service.dart"
+                ]
+            }
+        ],
+        "edges": [
+            {
+                "from": "start-pledge",
+                "to": "pending",
+                "relationship": "expires-into",
+                "explanation": "A pledge is not complete when started — completion is deferred until after the commitment window."
+            },
+            {
+                "from": "pending",
+                "to": "overlay",
+                "relationship": "surfaces",
+                "explanation": "Home polls/checks pending state so the user is prompted in context."
+            },
+            {
+                "from": "overlay",
+                "to": "save-checkin",
+                "relationship": "commits",
+                "explanation": "Check-in is the durable outcome write that updates success stats."
+            }
+        ]
+    },
+    {
+        "id": "food-scan-log",
+        "name": "Food scan → nutrition log",
+        "summary": "Calorie tracker opens FoodScannerScreen; after rate-limit checks, Groq vision analyzes a photo into NutritionData, then NutritionRepository writes food_logs and updates daily_summaries.",
+        "importance": "supporting",
+        "verification": "supported",
+        "concepts": [
+            "external-ai-integration",
+            "user-subcollection-persistence"
+        ],
+        "nodes": [
+            {
+                "id": "open-scanner",
+                "title": "Open FoodScannerScreen from Home/dashboard",
+                "detail": "Nutrition calorie tracker launches the camera scanner for a target date.",
+                "evidence": [
+                    "lib/features/nutrition/presentation/screens/food_scanner_screen.dart"
+                ]
+            },
+            {
+                "id": "analyze",
+                "title": "Groq vision analysis",
+                "detail": "_analyzeFood compresses the image and calls Groq with a vision model to produce nutrition JSON.",
+                "evidence": [
+                    "lib/features/nutrition/presentation/screens/food_scanner_screen.dart"
+                ]
+            },
+            {
+                "id": "persist",
+                "title": "Persist FoodLog + daily summary",
+                "detail": "NutritionRepository.addFoodLog writes users/{uid}/food_logs and updates daily_summaries.",
+                "evidence": [
+                    "lib/features/nutrition/data/repositories/nutrition_repository.dart",
+                    "firestore.rules"
+                ]
+            }
+        ],
+        "edges": [
+            {
+                "from": "open-scanner",
+                "to": "analyze",
+                "relationship": "sends",
+                "explanation": "The photo is not stored as the source of truth — structured nutrition data is."
+            },
+            {
+                "from": "analyze",
+                "to": "persist",
+                "relationship": "writes",
+                "explanation": "AI output becomes a normal Firestore-backed log the dashboard can aggregate."
+            }
+        ]
+    },
+    {
+        "id": "widget-deeplink",
+        "name": "Android widget deep link into a feature",
+        "summary": "Native widgets set stoppr:// hosts; Flutter reads pending_widget_deeplink and routes to PledgeScreen, WhatHappeningScreen, MeditationScreen, or home — accountability host appears missing on the Flutter side.",
+        "importance": "supporting",
+        "verification": "supported",
+        "concepts": [
+            "deep-link-entrypoints",
+            "native-flutter-bridge"
+        ],
+        "nodes": [
+            {
+                "id": "widget-tap",
+                "title": "User taps an Android widget",
+                "detail": "Kotlin providers (Panic/Pledge/Streak/etc.) launch the app with a stoppr:// URI.",
+                "evidence": [
+                    "android/app/src/main/kotlin/com/stoppr/sugar/app/PanicWidgetProvider.kt",
+                    "android/app/src/main/AndroidManifest.xml"
+                ]
+            },
+            {
+                "id": "pending-flag",
+                "title": "Store pending_widget_deeplink",
+                "detail": "Native/Flutter bridge persists the host so cold start can route after init.",
+                "evidence": [
+                    "lib/main.dart",
+                    "android/app/src/main/kotlin/com/stoppr/sugar/app/MainActivity.kt"
+                ]
+            },
+            {
+                "id": "route-host",
+                "title": "Switch on deeplink host",
+                "detail": "pledge→PledgeScreen, panic→WhatHappeningScreen, meditation→MeditationScreen, else home; no accountability case found in the switch.",
+                "evidence": [
+                    "lib/main.dart (_checkOnboardingProgress widget switch)"
+                ]
+            }
+        ],
+        "edges": [
+            {
+                "from": "widget-tap",
+                "to": "pending-flag",
+                "relationship": "stores",
+                "explanation": "Widgets may launch before Flutter finishes init, so the intent is queued."
+            },
+            {
+                "from": "pending-flag",
+                "to": "route-host",
+                "relationship": "routes",
+                "explanation": "Once bootstrap finishes, the queued host selects a concrete screen."
+            }
+        ]
+    }
+]

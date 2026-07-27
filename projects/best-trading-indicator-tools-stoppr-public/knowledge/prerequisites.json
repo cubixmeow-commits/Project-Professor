@@ -1,0 +1,86 @@
+{
+    "nodes": [
+        "imperative-startup-routing",
+        "dual-persistence-verification",
+        "subscription-as-access-control",
+        "onboarding-first-monetization",
+        "progress-resume",
+        "paywall-placement",
+        "purchase-controller-bridge",
+        "post-purchase-side-effects",
+        "bloc-auth-state",
+        "streak-as-elapsed-time",
+        "dual-write-local-and-cloud",
+        "local-only-event-log",
+        "in-memory-flow-orchestration",
+        "deep-link-entrypoints",
+        "native-flutter-bridge",
+        "pending-checkin-pattern",
+        "external-ai-integration",
+        "user-subcollection-persistence",
+        "feature-module-layout",
+        "env-secret-boundary"
+    ],
+    "edges": [
+        {
+            "from": "imperative-startup-routing",
+            "to": "onboarding-first-monetization",
+            "reason": "You need to know where first-screen decisions live before interpreting the funnel→paywall sequence."
+        },
+        {
+            "from": "imperative-startup-routing",
+            "to": "deep-link-entrypoints",
+            "reason": "Widget deep links piggyback on the same startup routing machinery."
+        },
+        {
+            "from": "dual-persistence-verification",
+            "to": "progress-resume",
+            "reason": "Completion flags and the screen cursor are two layers of the same resume story."
+        },
+        {
+            "from": "subscription-as-access-control",
+            "to": "purchase-controller-bridge",
+            "reason": "Understanding who owns access truth clarifies why Superwall fulfills through RevenueCat."
+        },
+        {
+            "from": "purchase-controller-bridge",
+            "to": "post-purchase-side-effects",
+            "reason": "Side effects run after the purchase bridge reports success."
+        },
+        {
+            "from": "onboarding-first-monetization",
+            "to": "paywall-placement",
+            "reason": "Placements are the mechanism at the end of the delayed-paywall funnel."
+        },
+        {
+            "from": "streak-as-elapsed-time",
+            "to": "dual-write-local-and-cloud",
+            "reason": "Once the streak is a timestamp, dual-writing that timestamp is the sync problem."
+        },
+        {
+            "from": "dual-write-local-and-cloud",
+            "to": "pending-checkin-pattern",
+            "reason": "Pledges extend dual-write with a deferred outcome step."
+        },
+        {
+            "from": "deep-link-entrypoints",
+            "to": "native-flutter-bridge",
+            "reason": "Bridging is how deep links survive cold start before Flutter routing runs."
+        },
+        {
+            "from": "feature-module-layout",
+            "to": "bloc-auth-state",
+            "reason": "Auth cubits sit in core and are consumed across feature screens."
+        },
+        {
+            "from": "env-secret-boundary",
+            "to": "external-ai-integration",
+            "reason": "AI calls need API keys loaded through the env boundary."
+        },
+        {
+            "from": "user-subcollection-persistence",
+            "to": "external-ai-integration",
+            "reason": "Structured AI output is only useful once you know where user data is written."
+        }
+    ]
+}

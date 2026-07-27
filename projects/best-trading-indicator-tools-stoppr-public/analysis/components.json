@@ -1,0 +1,459 @@
+[
+    {
+        "id": "app-bootstrap",
+        "name": "App bootstrap (main)",
+        "type": "application entrypoint",
+        "purpose": "Imperative cold-start pipeline: load env, configure RevenueCat/Firebase/Crashlytics/notifications/analytics, then decide the first screen from onboarding + subscription state.",
+        "important_files": [
+            "lib/main.dart",
+            "lib/firebase_options.dart",
+            "lib/core/config/env_config.dart"
+        ],
+        "depends_on": [
+            "env-config",
+            "auth-layer",
+            "subscription-gating",
+            "onboarding-progress"
+        ],
+        "used_by": [],
+        "verification": "verified",
+        "evidence": [
+            "lib/main.dart (main, _MyAppState._initializeAppLogic, _checkOnboardingProgress)"
+        ],
+        "learner_importance": "high"
+    },
+    {
+        "id": "env-config",
+        "name": "Environment configuration",
+        "type": "configuration",
+        "purpose": "Reads third-party API keys from dotenv (.env at runtime) via EnvConfig getters used by Firebase options, Superwall, RevenueCat, Mixpanel, OpenAI/Groq, recipe APIs, and AppsFlyer.",
+        "important_files": [
+            "lib/core/config/env_config.dart",
+            "lib/firebase_options.dart"
+        ],
+        "depends_on": [],
+        "used_by": [
+            "app-bootstrap",
+            "subscription-gating",
+            "nutrition-tracking",
+            "recipes"
+        ],
+        "verification": "verified",
+        "evidence": [
+            "lib/core/config/env_config.dart",
+            "lib/main.dart (dotenv.load)"
+        ],
+        "learner_importance": "medium"
+    },
+    {
+        "id": "auth-layer",
+        "name": "Authentication layer",
+        "type": "identity",
+        "purpose": "Firebase Auth via AuthService singleton, exposed to UI through AuthCubit freezed states. Signs in with Google/Apple/email; syncs RevenueCat user id; anonymous sign-in is done with direct FirebaseAuth calls (AnonymousAuthService file is empty).",
+        "important_files": [
+            "lib/core/auth/auth_service.dart",
+            "lib/core/auth/cubit/auth_cubit.dart",
+            "lib/core/auth/cubit/auth_state.dart",
+            "lib/core/auth/models/app_user.dart",
+            "lib/core/auth/anonymous_auth_service.dart"
+        ],
+        "depends_on": [
+            "user-repository"
+        ],
+        "used_by": [
+            "app-bootstrap",
+            "onboarding-funnel",
+            "subscription-gating"
+        ],
+        "verification": "verified",
+        "evidence": [
+            "lib/core/auth/auth_service.dart",
+            "lib/core/auth/cubit/auth_cubit.dart",
+            "lib/core/auth/anonymous_auth_service.dart (empty stub)"
+        ],
+        "learner_importance": "high"
+    },
+    {
+        "id": "onboarding-funnel",
+        "name": "Onboarding funnel",
+        "type": "feature module",
+        "purpose": "Long marketing + questionnaire experience that runs before paywalls. Progress is an OnboardingScreen enum persisted to SharedPreferences and optionally Firestore.",
+        "important_files": [
+            "lib/features/onboarding/data/services/onboarding_progress_service.dart",
+            "lib/features/onboarding/data/repositories/questionnaire_repository.dart",
+            "lib/features/onboarding/presentation/screens/onboarding_page.dart",
+            "lib/features/onboarding/presentation/screens/pre_paywall.dart",
+            "lib/features/onboarding/presentation/screens/onboarding_card_2.dart"
+        ],
+        "depends_on": [
+            "auth-layer",
+            "onboarding-progress",
+            "subscription-gating"
+        ],
+        "used_by": [
+            "app-bootstrap"
+        ],
+        "verification": "verified",
+        "evidence": [
+            "lib/features/onboarding/data/services/onboarding_progress_service.dart",
+            "lib/features/onboarding/presentation/screens/pre_paywall.dart"
+        ],
+        "learner_importance": "high"
+    },
+    {
+        "id": "onboarding-progress",
+        "name": "Onboarding progress service",
+        "type": "domain service",
+        "purpose": "Tracks current onboarding screen and completion flag locally; markOnboardingComplete refuses unpaid users (except debug/TestFlight bypass) and dual-writes Firestore onboardingCompleted.",
+        "important_files": [
+            "lib/features/onboarding/data/services/onboarding_progress_service.dart"
+        ],
+        "depends_on": [
+            "subscription-gating"
+        ],
+        "used_by": [
+            "app-bootstrap",
+            "onboarding-funnel"
+        ],
+        "verification": "verified",
+        "evidence": [
+            "lib/features/onboarding/data/services/onboarding_progress_service.dart (markOnboardingComplete)"
+        ],
+        "learner_importance": "high"
+    },
+    {
+        "id": "subscription-gating",
+        "name": "Subscription gating (Superwall + RevenueCat)",
+        "type": "monetization",
+        "purpose": "Access decisions use Superwall subscription status OR RevenueCat entitlements — not Firestore. Debug/TestFlight and two hardcoded emails always grant access. Purchases go through SuperwallPurchaseController; PostPurchaseHandler updates streak and navigates to congratulations.",
+        "important_files": [
+            "lib/core/subscription/subscription_service.dart",
+            "lib/core/superwall/superwall_purchase_controller.dart",
+            "lib/core/subscription/post_purchase_handler.dart",
+            "lib/features/onboarding/presentation/screens/pre_paywall.dart"
+        ],
+        "depends_on": [
+            "env-config",
+            "auth-layer"
+        ],
+        "used_by": [
+            "app-bootstrap",
+            "onboarding-progress",
+            "main-shell"
+        ],
+        "verification": "verified",
+        "evidence": [
+            "lib/core/subscription/subscription_service.dart (isPaidSubscriber)",
+            "lib/core/superwall/superwall_purchase_controller.dart",
+            "lib/core/subscription/post_purchase_handler.dart"
+        ],
+        "learner_importance": "high"
+    },
+    {
+        "id": "main-shell",
+        "name": "Main app shell",
+        "type": "navigation shell",
+        "purpose": "MainScaffold hosts the paid app tabs (Home, Learn, Rewire Brain, Community, Profile). HomeScreen is the hub that launches streak, panic, pledge, nutrition, recipes, fasting, and accountability.",
+        "important_files": [
+            "lib/features/app/presentation/screens/main_scaffold.dart",
+            "lib/features/app/presentation/screens/home_screen.dart"
+        ],
+        "depends_on": [
+            "streak-system",
+            "panic-intervention",
+            "pledge-system"
+        ],
+        "used_by": [
+            "app-bootstrap"
+        ],
+        "verification": "verified",
+        "evidence": [
+            "lib/features/app/presentation/screens/main_scaffold.dart",
+            "lib/features/app/presentation/screens/home_screen.dart"
+        ],
+        "learner_importance": "high"
+    },
+    {
+        "id": "streak-system",
+        "name": "Sugar-free streak system",
+        "type": "domain service",
+        "purpose": "Tracks time since streak_start_timestamp with a 1s tick stream; dual-writes SharedPreferences + Firestore users/{uid}; refreshes Android HomeWidget; achievements are derived from streak days in memory.",
+        "important_files": [
+            "lib/core/streak/streak_service.dart",
+            "lib/core/streak/achievements_service.dart",
+            "lib/core/streak/app_open_streak_service.dart",
+            "lib/core/streak/sharing_service.dart"
+        ],
+        "depends_on": [
+            "user-repository"
+        ],
+        "used_by": [
+            "main-shell",
+            "relapse-tracking",
+            "android-widgets"
+        ],
+        "verification": "verified",
+        "evidence": [
+            "lib/core/streak/streak_service.dart (resetStreakCounter, _updateStreakInFirestore)",
+            "lib/core/streak/achievements_service.dart"
+        ],
+        "learner_importance": "high"
+    },
+    {
+        "id": "relapse-tracking",
+        "name": "Relapse tracking",
+        "type": "domain service",
+        "purpose": "Logs relapse timestamps to local SharedPreferences only (relapses_list). Home daily check-in calls RelapseService then StreakService.resetStreakCounter; a separate guided relapsed_flow UI can also reset the streak.",
+        "important_files": [
+            "lib/core/relapse/relapse_service.dart",
+            "lib/features/app/presentation/widgets/daily_check_in_widget.dart"
+        ],
+        "depends_on": [
+            "streak-system"
+        ],
+        "used_by": [
+            "main-shell"
+        ],
+        "verification": "verified",
+        "evidence": [
+            "lib/core/relapse/relapse_service.dart",
+            "lib/features/app/presentation/screens/home_screen.dart"
+        ],
+        "learner_importance": "medium"
+    },
+    {
+        "id": "panic-intervention",
+        "name": "Panic / craving intervention",
+        "type": "feature flow",
+        "purpose": "Crisis coping path: WhatHappeningScreen → PanicTricksIntroScreen → PanicFlowManager randomized trick screens (local in-memory only). Also reachable via stoppr://panic widget deep link.",
+        "important_files": [
+            "lib/features/app/services/panic_flow_manager.dart",
+            "lib/features/app/presentation/screens/panic_button/what_happening_screen.dart",
+            "lib/features/app/presentation/screens/panic_button/tricks_intro_screen.dart",
+            "lib/features/panic/presentation/breathing_exercise_panic_screen.dart"
+        ],
+        "depends_on": [],
+        "used_by": [
+            "main-shell",
+            "android-widgets"
+        ],
+        "verification": "verified",
+        "evidence": [
+            "lib/features/app/services/panic_flow_manager.dart (initializeRandomFlow, getNextScreen)",
+            "lib/main.dart (stoppr://panic deep link handling)"
+        ],
+        "learner_importance": "high"
+    },
+    {
+        "id": "pledge-system",
+        "name": "Daily pledge system",
+        "type": "domain service",
+        "purpose": "Timed pledges stored in SharedPreferences and users/{uid}/pledges; pending check-in overlay on Home; stats aggregated on the user document.",
+        "important_files": [
+            "lib/core/pledges/pledge_service.dart",
+            "lib/features/app/presentation/screens/pledge_screen.dart",
+            "lib/features/app/presentation/widgets/pledge_check_in_widget.dart"
+        ],
+        "depends_on": [
+            "user-repository"
+        ],
+        "used_by": [
+            "main-shell",
+            "android-widgets"
+        ],
+        "verification": "verified",
+        "evidence": [
+            "lib/core/pledges/pledge_service.dart"
+        ],
+        "learner_importance": "medium"
+    },
+    {
+        "id": "accountability",
+        "name": "Accountability partners",
+        "type": "feature module",
+        "purpose": "Subscription-gated partner matching via accountability_pool and accountability_partnerships in Firestore; invite links use SharingService Cloud Function callables.",
+        "important_files": [
+            "lib/core/accountability/accountability_service.dart",
+            "lib/features/accountability/data/repositories/accountability_repository.dart",
+            "lib/features/accountability/presentation/screens/accountability_partner_screen.dart",
+            "lib/core/streak/sharing_service.dart"
+        ],
+        "depends_on": [
+            "subscription-gating",
+            "user-repository"
+        ],
+        "used_by": [
+            "main-shell",
+            "android-widgets"
+        ],
+        "verification": "supported",
+        "evidence": [
+            "lib/core/accountability/accountability_service.dart",
+            "lib/features/accountability/data/repositories/accountability_repository.dart",
+            "firestore.rules"
+        ],
+        "learner_importance": "medium"
+    },
+    {
+        "id": "nutrition-tracking",
+        "name": "Nutrition / food scanning",
+        "type": "feature module",
+        "purpose": "Calorie tracker with camera food scan analyzed by Groq vision, plus manual/voice entry. Persists food_logs and daily_summaries under users/{uid}.",
+        "important_files": [
+            "lib/features/nutrition/presentation/screens/food_scanner_screen.dart",
+            "lib/features/nutrition/data/repositories/nutrition_repository.dart"
+        ],
+        "depends_on": [
+            "env-config",
+            "user-repository"
+        ],
+        "used_by": [
+            "main-shell"
+        ],
+        "verification": "supported",
+        "evidence": [
+            "lib/features/nutrition/presentation/screens/food_scanner_screen.dart",
+            "lib/features/nutrition/data/repositories/nutrition_repository.dart",
+            "firestore.rules"
+        ],
+        "learner_importance": "medium"
+    },
+    {
+        "id": "community",
+        "name": "Community feed and chat",
+        "type": "feature module",
+        "purpose": "Social posts/comments in community_posts and language-specific official_chat_* collections, with blocked_users filtering.",
+        "important_files": [
+            "lib/features/community/data/repositories/community_repository.dart",
+            "lib/features/community/data/repositories/chat_repository.dart"
+        ],
+        "depends_on": [
+            "auth-layer"
+        ],
+        "used_by": [
+            "main-shell"
+        ],
+        "verification": "supported",
+        "evidence": [
+            "lib/features/community/data/repositories/community_repository.dart",
+            "lib/features/community/data/repositories/chat_repository.dart",
+            "firestore.rules"
+        ],
+        "learner_importance": "supporting"
+    },
+    {
+        "id": "learn-content",
+        "name": "Learn content (videos + articles)",
+        "type": "feature module",
+        "purpose": "Tab videos are hardcoded Mux HLS lessons with local completion prefs; articles load from bundled assets and optionally sync progress to Firestore.",
+        "important_files": [
+            "lib/features/learn/presentation/cubit/learn_video_cubit.dart",
+            "lib/features/learn/data/services/article_service.dart"
+        ],
+        "depends_on": [],
+        "used_by": [
+            "main-shell"
+        ],
+        "verification": "supported",
+        "evidence": [
+            "lib/features/learn/presentation/cubit/learn_video_cubit.dart",
+            "lib/features/learn/data/services/article_service.dart"
+        ],
+        "learner_importance": "supporting"
+    },
+    {
+        "id": "fasting-recipes",
+        "name": "Fasting and recipes",
+        "type": "feature modules",
+        "purpose": "Fasting is local SharedPreferences only (Firestore rules for fasts look legacy). Recipes search Edamam/Spoonacular APIs and store favorites under users/{uid}/favorite_recipes.",
+        "important_files": [
+            "lib/features/fasting/data/repositories/fasting_repository.dart",
+            "lib/features/recipes/data/repositories/recipe_repository.dart",
+            "lib/features/recipes/data/repositories/recipe_favorites_repository.dart"
+        ],
+        "depends_on": [
+            "env-config"
+        ],
+        "used_by": [
+            "main-shell"
+        ],
+        "verification": "supported",
+        "evidence": [
+            "lib/features/fasting/data/repositories/fasting_repository.dart",
+            "lib/features/recipes/data/repositories/recipe_repository.dart"
+        ],
+        "learner_importance": "supporting"
+    },
+    {
+        "id": "user-repository",
+        "name": "User repository",
+        "type": "data access",
+        "purpose": "Firestore access for user profile fields including streak timestamps and related aggregates.",
+        "important_files": [
+            "lib/core/repositories/user_repository.dart"
+        ],
+        "depends_on": [],
+        "used_by": [
+            "auth-layer",
+            "streak-system",
+            "pledge-system",
+            "accountability"
+        ],
+        "verification": "supported",
+        "evidence": [
+            "lib/core/repositories/user_repository.dart"
+        ],
+        "learner_importance": "medium"
+    },
+    {
+        "id": "android-widgets",
+        "name": "Android home-screen widgets",
+        "type": "native integration",
+        "purpose": "Kotlin AppWidgetProviders for streak, panic, pledge, accountability, and meditation. They emit stoppr:// deep links; Flutter main.dart handles several hosts (accountability host appears unwired).",
+        "important_files": [
+            "android/app/src/main/kotlin/com/stoppr/sugar/app/StreakWidgetProvider.kt",
+            "android/app/src/main/kotlin/com/stoppr/sugar/app/PanicWidgetProvider.kt",
+            "android/app/src/main/kotlin/com/stoppr/sugar/app/PledgeWidgetProvider.kt",
+            "android/app/src/main/kotlin/com/stoppr/sugar/app/AccountabilityWidgetProvider.kt",
+            "android/app/src/main/kotlin/com/stoppr/sugar/app/QuickMeditationWidgetProvider.kt",
+            "android/app/src/main/AndroidManifest.xml",
+            "lib/main.dart"
+        ],
+        "depends_on": [
+            "streak-system",
+            "panic-intervention",
+            "pledge-system"
+        ],
+        "used_by": [],
+        "verification": "supported",
+        "evidence": [
+            "android/app/src/main/kotlin/com/stoppr/sugar/app/PanicWidgetProvider.kt",
+            "lib/main.dart (pending_widget_deeplink switch)"
+        ],
+        "learner_importance": "medium"
+    },
+    {
+        "id": "firebase-rules",
+        "name": "Firestore security rules",
+        "type": "backend policy",
+        "purpose": "Declares the intended data model: user-owned subcollections, public-read community/chat, accountability collections, sharing tokens. Realtime Database rules are fully locked.",
+        "important_files": [
+            "firestore.rules",
+            "database.rules.json",
+            "firestore.indexes.json"
+        ],
+        "depends_on": [],
+        "used_by": [
+            "user-repository",
+            "community",
+            "accountability",
+            "nutrition-tracking"
+        ],
+        "verification": "supported",
+        "evidence": [
+            "firestore.rules",
+            "database.rules.json"
+        ],
+        "learner_importance": "medium"
+    }
+]
