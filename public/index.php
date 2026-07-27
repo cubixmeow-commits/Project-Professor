@@ -17,6 +17,7 @@ $projects = new ProjectRepository($database->connection());
 $error = null;
 $basePath = rtrim(str_replace('\\', '/', dirname((string) ($_SERVER['SCRIPT_NAME'] ?? '/'))), '/');
 $basePath = $basePath === '.' ? '' : $basePath;
+$assetVersion = (string) (filemtime(__DIR__ . '/assets/app.css') ?: time());
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $token = (string) ($_POST['csrf_token'] ?? '');
@@ -57,7 +58,7 @@ function e(?string $value): string
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title><?= e($appName) ?> — Your software library</title>
     <meta name="description" content="Turn public GitHub repositories into durable learning projects.">
-    <link rel="stylesheet" href="<?= e($basePath) ?>/assets/app.css">
+    <link rel="stylesheet" href="<?= e($basePath) ?>/assets/app.css?v=<?= e($assetVersion) ?>">
 </head>
 <body>
 <header class="topbar">
